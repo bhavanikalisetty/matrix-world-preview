@@ -375,7 +375,6 @@ function FollowOns() {
 function Close() {
   return (
     <>
-      <p className="label">The goal for WMA</p>
       <Title>From research to millions&nbsp;of&nbsp;users in seconds</Title>
       <div className="release-handoff">
         <section>
@@ -383,7 +382,8 @@ function Close() {
           <p>Their world model</p>
           <div>
             WMA already runs it on fal and connects it to an app or a robot.
-            The team chooses which sessions to use to improve its next model.
+            Teams choose which inputs and model responses to save for testing
+            and training.
           </div>
         </section>
         <section>
@@ -391,8 +391,8 @@ function Close() {
           <p>Serving and training</p>
           <div>
             Generate a demo, scale inference and handle retries and fallbacks.
-            Track latency and cost. Turn selected sessions into evals and RL
-            environments for the next training run on fal Compute.
+            Track latency and cost. Replay those inputs to test the next model.
+            Use the same scenarios for RL training on fal Compute.
           </div>
         </section>
       </div>
