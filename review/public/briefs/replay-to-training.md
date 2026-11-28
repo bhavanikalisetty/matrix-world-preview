@@ -6,6 +6,12 @@ Suggested owners are Applied Inference, Compute and one customer research lead. 
 
 Let the team save a consented WMA session as an eval. On each release, replay the same starting image and actions and compare the results. To train an agent, load that scene in a runnable copy of the world model on fal Compute. The agent can take different actions and learn from an outcome the team can score. The same scenes can serve as regression tests and training tasks. Track how many serving teams return to run evals or paid training on Compute.
 
+## Choose the next test from a failed run
+
+Start with a failure the team has seen. In Moonlit lake, frames kept arriving while the stationary cabin lost its shape. A frame-rate monitor would miss it. Keep the starting image, seed and action history with the team’s permission. Have the team mark the first frame where the cabin breaks up and decide how long it needs to stay recognizable. Compare the current and candidate releases on that case, then on a second image held out of tuning. [Scene evidence](/appendix/scene-quality/)
+
+In a robot simulation, log which action the runner accepted at each step. Reject commands outside the lab’s allowed range. End an episode at its step limit or when the task finishes and record the reason. A model can obey every action limit and still miss the grasp. Score those outcomes separately so the team knows which behavior to investigate next.
+
 ## Pick one task
 
 Ask the partner for a task, allowed actions, horizon, trusted evaluation set and a policy baseline. One possible game task is orienting toward a marked landmark from a known starting state. Have the team label task success on examples before choosing a reward. Decline environments where the camera can make the target disappear and accidentally earn a high reward. Check held-out images for this case.

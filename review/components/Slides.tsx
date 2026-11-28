@@ -50,12 +50,12 @@ function Market() {
       <figure
         className="position-map"
         role="img"
-        aria-label="Market positioning. The vertical axis runs from catalog models to a team’s own model. The horizontal axis runs from model endpoints to managed player sessions. Higgsfield and fal Model APIs offer catalog endpoints. fal Worlds offers live catalog sessions. Modal and Baseten host a team’s model. Daydream Scope and fal WMA stream video from a team’s model to the browser. The proposed WMA adds startup recovery, release benchmarks and cost per playable minute."
+        aria-label="The vertical axis runs from catalog models to a team’s own model. The horizontal axis runs from model endpoints to managed live sessions. Higgsfield and fal Model APIs offer catalog endpoints. fal Worlds offers live catalog sessions. Modal and Baseten host a team’s model. Daydream Scope and fal WMA support live streams from a team’s model. The proposed WMA adds startup recovery, release tests and cost per session."
       >
         <div className="model-axis upper">Team’s own model</div>
         <div className="map-plane" aria-hidden="true">
           <span className="delivery-axis endpoint">Model endpoint</span>
-          <span className="delivery-axis session">Managed player session</span>
+          <span className="delivery-axis session">Managed live session</span>
           <div className="map-quarter">
             <div className="map-names">
               <span>Modal</span>
@@ -87,11 +87,12 @@ function Market() {
         <div className="model-axis lower">Catalog model</div>
       </figure>
       <p className="takeaway">
-        fal already serves a team’s model and streams video to its players.
+        Dream Labs tested WMA by sending camera frames to its model and actions
+        back to a robot.
         <b>
           {" "}
-          I’d have fal recover failed starts, test new releases and report the
-          cost per playable minute.
+          I’d have fal retry failed starts, test each release and show teams
+          what each session cost.
         </b>
       </p>
       <div className="references">
@@ -316,10 +317,10 @@ function FollowOns() {
           </LinkOut>
         </div>
         <div>
-          <h3>Replay a scene that failed</h3>
+          <h3>Catch scene drift before release</h3>
           <p>
-            The cabin broke apart while the camera stood still. Use this scene
-            to test the next model version.
+            The cabin broke apart with the camera still. Check how long it
+            stays recognizable on the next release.
           </p>
           <div className="replay-example">
             <figure>
@@ -356,10 +357,10 @@ function FollowOns() {
           </LinkOut>
         </div>
         <div>
-          <h3>Turn play sessions into evals and training</h3>
+          <h3>Use real sessions for evals and training</h3>
           <p>
-            Save a scene and its player actions as an eval. Let agents try new
-            actions in that world on fal Compute.
+            Save the inputs and what should happen. Replay the test on each
+            release. For training, let an agent try new actions on fal Compute.
           </p>
           <LinkOut href="/appendix/replay-to-training/">Compute pilot</LinkOut>
         </div>
@@ -371,19 +372,22 @@ function FollowOns() {
 function Close() {
   return (
     <>
-      <Title>What fal should build once</Title>
+      <Title>Serve and test world models</Title>
       <div className="release-handoff">
         <section>
           <h3>What model teams bring</h3>
-          <p>Their world model</p>
-          <div>The images and controls they want to test.</div>
+          <p>The model and the task</p>
+          <div>
+            A robotics lab defines how a simulated arm can move and what counts
+            as a successful grasp.
+          </div>
         </section>
         <section>
           <h3>What fal should provide</h3>
-          <p>A managed browser player</p>
+          <p>A managed session API</p>
           <div>
-            Players can reconnect after a timeout. Teams can replay their scenes
-            to compare steering delay and cost per playable minute.
+            Stream results to an app or repeat the task from code. fal enforces
+            action limits and reports latency, failures and cost per run.
           </div>
         </section>
       </div>
@@ -472,7 +476,7 @@ export const chapters = [
   },
   {
     id: "handoff",
-    title: "What fal should build once",
+    title: "Serve and test world models",
     Slide: Close,
   },
   { id: "appendix", title: "Appendix", Slide: Appendix },

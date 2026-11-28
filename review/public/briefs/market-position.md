@@ -1,6 +1,8 @@
 # Where fal competes for a world-model deployment
 
-A developer choosing a video API can buy finished clips. A lab with its own model needs a place to run it. A team inviting players also needs a two-way session, recovery when the connection fails and a way to price a minute of play. On the map, the vertical axis distinguishes a team’s own model from a catalog model. The horizontal axis shows how much of the player session the product manages. Positions group documented offerings. The dashed line connects fal WMA today to the proposed addition of session recovery, release benchmarks and cost per playable minute. [fal Model APIs and WMA](https://fal.ai/inference) · [fal Worlds](https://fal.ai/worlds)
+A developer choosing a video API can buy finished clips. A research lab can bring its own model and connect a live client to it. The map shows whose model runs and whether the platform returns a result or manages an ongoing session. [fal Model APIs and WMA](https://fal.ai/inference) · [fal Worlds](https://fal.ai/worlds)
+
+The client can be a robot. Dream Labs tested WMA by streaming camera frames to Dream-1 and sending actions back. At 640 × 360, the round trip took 1.00 s over WMA and 1.55 s over HTTP on the same model and GPU. Dream Labs measured that result. My own measurements cover Matrix-Game in a browser. The proposed position on the map adds failed-start recovery, release tests and session costs to fal’s live serving. [Dream Labs case study](https://fal.ai/case-studies/dream-labs)
 
 | What the team needs | What the public products offer | What to compare in a trial |
 |---|---|---|

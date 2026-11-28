@@ -40,6 +40,12 @@ Use the [model benchmark brief](./briefs/model-benchmark.md). Start with bundled
 
 Use the [partner launch brief](./briefs/partner-launch.md) for the waitlist path, a private buyer trial, opt-in open-weight distribution and credit rules. Get the partner’s permission before any public listing or story. Each offer needs one attributable paid or retained outcome.
 
+### Extend the session API to automated evaluations
+
+My benchmark used a browser. Dream Labs tested WMA on a robot that sent camera frames to its model and received actions back over WebRTC. I’d also let a team run a simulation from code and compare releases. [Dream Labs on fal](https://fal.ai/case-studies/dream-labs) · [Evaluation and training pilot](./briefs/replay-to-training.md)
+
+For a first pilot, have a robotics lab supply a simulated grasp, the actions its model accepts and a way to score success. Run it live, then repeat the task without a display. Enforce the lab’s action bounds and step limit in the runner. Reject an out-of-range command before applying it. After a connection loss, expose the last confirmed step and stop the run if its state is unknown. Track the reason it ended, latency per step and total compute cost. Compare successful grasps per attempt and cost per successful grasp across releases, including spend on failed attempts.
+
 ## Later experiments
 
 | Work item | Entry condition | Evidence to collect |
