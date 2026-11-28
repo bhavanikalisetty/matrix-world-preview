@@ -600,8 +600,16 @@ export class WorldSession {
     a.last = null;
     a.lastCounter = null;
     a.frames = [];
-    if (document.hidden) this.log("Tab hidden", "Frame-gap sampling paused");
-    else this.log("Tab visible", "Frame-gap sampling resumed");
+    if (document.hidden)
+      this.log(
+        "Tab hidden",
+        "Demo page in background. Frame-gap timing paused.",
+      );
+    else
+      this.log(
+        "Tab visible",
+        "Demo page back in view. Frame-gap timing resumed.",
+      );
   }
   controls(active: string[], activated: string[]) {
     const a = this.current;

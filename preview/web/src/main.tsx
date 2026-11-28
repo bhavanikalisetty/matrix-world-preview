@@ -941,10 +941,19 @@ function App() {
               <label>
                 <span>
                   Image conditioning
-                  <small>How the model prepares the starting image.</small>
+                  <small id="conditioning-help">
+                    {!active
+                      ? "Choose how the model prepares your image before entering."
+                      : snap.phase === "closing"
+                        ? "You can change modes when the session closes."
+                        : snap.hasVideo
+                          ? "Set at entry. Choose Leave world to change modes."
+                          : "Set at entry. Choose Cancel entry to change modes."}
+                  </small>
                 </span>
                 <select
                   aria-label="Conditioning"
+                  aria-describedby="conditioning-help"
                   value={mode}
                   disabled={active}
                   onChange={(e) => setMode(e.target.value as Mode)}
