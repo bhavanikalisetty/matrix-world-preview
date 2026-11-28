@@ -1,11 +1,20 @@
 import asyncio
 import base64
 import io
+import json
 import unittest
+from contextlib import nullcontext, redirect_stdout
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 from PIL import Image
 
-from fal_demos.video.wma.matrix_game import Setup, WorldFrames, decode_seed
+from fal_demos.video.wma.matrix_game import (
+    Setup,
+    WorldFrames,
+    WorldSession,
+    decode_seed,
+)
 from preview.admission import Operation, Seat
 
 
@@ -69,6 +78,57 @@ class FramesTests(unittest.IsolatedAsyncioTestCase):
         frames.task_done()
         self.assertEqual(frames.dropped, 2)
         await asyncio.wait_for(frames.join(), 0.5)
+
+
+class SessionSummaryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_full_world_and_fast_inputs_have_one_terminal_summary(self):
+        peer = Mock(request_id="test-request")
+        state = SimpleNamespace(finished=False)
+        engine = Mock()
+        engine.torch.inference_mode = nullcontext
+        engine.new_world.return_value = state
+        world = WorldSession(engine, peer)
+        world.finish = (
+            Mock()
+        )  # Capture completion without scheduling a real WebRTC close.
+        world.push = Mock(return_value=True)
+        world.channel_open()
+        world.on_setup({"scene": 12})
+        for sequence in range(1, 5):
+            world.on_commands(
+                {"type": "commands", "seq": sequence, "active": ["forward"]}
+            )
+
+        def last_chunk(state, keys):
+            state.finished = True
+            return range(9)
+
+        engine.step.side_effect = last_chunk
+        world.run()
+        output = io.StringIO()
+        with redirect_stdout(output):
+            await world.stop_and_join()
+
+        summary = json.loads(output.getvalue())
+        events = [call.args[0] for call in peer.send.call_args_list]
+        reference = next(x for x in events if x["type"] == "session_reference")
+        progress = next(x for x in events if x["type"] == "world_progress")
+        self.assertEqual(reference["support_code"], summary["support_code"])
+        self.assertEqual(progress["generated"], summary["last_world_frames"])
+        self.assertEqual(summary["reason"], "frame_limit")
+        self.assertEqual(summary["control_messages"], 4)
+        self.assertEqual(summary["chunks_with_new_input"], 1)
+        self.assertEqual(summary["timed_chunks"], 1)
+
+    async def test_peer_can_close_before_the_worker_starts(self):
+        world = WorldSession(Mock(), Mock(request_id="test-request"))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            await world.stop_and_join()
+        summary = json.loads(output.getvalue())
+        self.assertEqual(summary["reason"], "session_closed")
+        self.assertEqual(summary["generated_frames"], 0)
+        self.assertIsNone(summary["step_p95_ms"])
 
 
 class ImageTests(unittest.TestCase):

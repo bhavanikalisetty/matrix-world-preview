@@ -35,11 +35,9 @@ const controls = [
     ],
   },
   {
-    name: "Look",
+    name: "Turn left or right",
     keys: [
-      ["↑", "look_up", "Look up"],
       ["←", "look_left", "Look left"],
-      ["↓", "look_down", "Look down"],
       ["→", "look_right", "Look right"],
     ],
   },
@@ -431,6 +429,9 @@ function App() {
       source: snap.source,
       settings: snap.settings,
       metricBoundary: "browser presentation",
+      supportCode: snap.supportCode,
+      modelProgress: snap.progress,
+      browserPlayback: snap.playbackTotals,
       firstFrameMs: snap.first,
       displayedFps: snap.fps,
       longestFrameGapMs: snap.gap,
@@ -442,6 +443,43 @@ function App() {
     saveFile(
       new Blob([JSON.stringify(trace, null, 2)], { type: "application/json" }),
       "world-trace.json",
+    );
+  }
+  function steerButton([key, action, label]: string[], north = false) {
+    return (
+      <button
+        type="button"
+        key={action}
+        className={
+          "key " +
+          (north ? "north " : "") +
+          (held.includes(action) ? "held" : "")
+        }
+        aria-label={label}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setKey("p" + e.pointerId, action);
+        }}
+        onPointerUp={(e) => setKey("p" + e.pointerId)}
+        onPointerCancel={(e) => setKey("p" + e.pointerId)}
+        onLostPointerCapture={(e) => setKey("p" + e.pointerId)}
+        onKeyDown={(e) => {
+          if (["Space", "Enter"].includes(e.code)) {
+            e.preventDefault();
+            setKey("button" + action, action);
+          }
+        }}
+        onKeyUp={(e) => {
+          if (["Space", "Enter"].includes(e.code)) {
+            e.preventDefault();
+            setKey("button" + action);
+          }
+        }}
+        onBlur={() => setKey("button" + action)}
+      >
+        {key}
+      </button>
     );
   }
   const sessionMessage =
@@ -642,53 +680,20 @@ function App() {
                     <div key={group.name} className="control-block">
                       <span>{group.name}</span>
                       <div
-                        className="key-grid"
+                        className={
+                          group.name === "Move" ? "key-grid" : "direction-pair"
+                        }
                         role="group"
                         aria-label={group.name + " controls"}
                       >
-                        {group.keys.map(([key, action, label], i) => (
-                          <button
-                            type="button"
-                            key={action}
-                            className={
-                              "key " +
-                              (i === 0 ? "north " : "") +
-                              (held.includes(action) ? "held" : "")
-                            }
-                            aria-label={label}
-                            disabled={isTilt(action) && !allowTilt}
-                            onPointerDown={(e) => {
-                              e.preventDefault();
-                              e.currentTarget.setPointerCapture(e.pointerId);
-                              setKey("p" + e.pointerId, action);
-                            }}
-                            onPointerUp={(e) => setKey("p" + e.pointerId)}
-                            onPointerCancel={(e) => setKey("p" + e.pointerId)}
-                            onLostPointerCapture={(e) =>
-                              setKey("p" + e.pointerId)
-                            }
-                            onKeyDown={(e) => {
-                              if (["Space", "Enter"].includes(e.code)) {
-                                e.preventDefault();
-                                setKey("button" + action, action);
-                              }
-                            }}
-                            onKeyUp={(e) => {
-                              if (["Space", "Enter"].includes(e.code)) {
-                                e.preventDefault();
-                                setKey("button" + action);
-                              }
-                            }}
-                            onBlur={() => setKey("button" + action)}
-                          >
-                            {key}
-                          </button>
-                        ))}
+                        {group.keys.map((key, i) =>
+                          steerButton(key, group.name === "Move" && i === 0),
+                        )}
                       </div>
                     </div>
                   ))}
                   <p className="control-help">
-                    Hold W to walk forward. Hold ← or → to turn.
+                    Hold a key or an on-screen button to steer.
                   </p>
                 </div>
 
@@ -701,17 +706,51 @@ function App() {
                       setAllowTilt(e.target.checked);
                     }}
                   />
-                  Allow camera tilt
+                  Look up and down
                 </label>
+                {allowTilt && (
+                  <div
+                    className="direction-pair vertical-keys"
+                    role="group"
+                    aria-label="Vertical look controls"
+                  >
+                    {steerButton(["↑", "look_up", "Look up"])}
+                    {steerButton(["↓", "look_down", "Look down"])}
+                  </div>
+                )}
                 <p className="tilt-help">
                   {allowTilt
-                    ? "Use ↑ or ↓ to tilt. If the sky turns black, look down or restart the world."
-                    : "Enable ↑ and ↓ to look above or below the horizon."}
+                    ? "If the sky turns black, look down or restart."
+                    : "Enable ↑ and ↓ for vertical camera movement."}
                 </p>
-                <p className="world-limit">
-                  Each world lasts up to 1,437 frames, even when you stand
-                  still.
-                </p>
+                <div className="world-limit">
+                  {snap.progress ? (
+                    <>
+                      <div className="progress-count">
+                        <label htmlFor="world-progress">World frames</label>
+                        <span>
+                          {snap.progress.generated.toLocaleString("en-US")} /{" "}
+                          {snap.progress.limit.toLocaleString("en-US")}
+                        </span>
+                      </div>
+                      <progress
+                        id="world-progress"
+                        max={snap.progress.limit}
+                        value={snap.progress.generated}
+                      />
+                      <p role="status">
+                        {snap.progress.generated >= snap.progress.limit * 0.85
+                          ? "This world is nearly complete. Restart to play from the beginning."
+                          : "Generation continues while you stand still."}
+                      </p>
+                    </>
+                  ) : (
+                    <p>
+                      Each world lasts up to 1,437 frames, even when you stand
+                      still.
+                    </p>
+                  )}
+                </div>
               </>
             ) : snap.phase === "closing" ? (
               <h2 id="setup-title" role="status">
@@ -987,6 +1026,11 @@ function App() {
                 Export trace
               </button>
             </div>
+            {snap.previousVisit && (
+              <p className="previous-visit">
+                <b>Previous visit</b> {snap.previousVisit}
+              </p>
+            )}
             <ol className="trace" aria-label="Session timeline">
               {snap.trace.length ? (
                 snap.trace.map((row, i) => (

@@ -18,7 +18,7 @@ from fal_demos.video.wma.matrix_game import (
 
 
 class PitchRun(BaseModel):
-    scene: Literal[4, 6] = 4
+    scene: Literal[4, 6, 12] = 4
     mode: Literal["eager", "prefill", "upstream"] = "prefill"
     amplitude: float = Field(default=0.1, ge=-0.1, le=0.1)
     seed: int = Field(default=42, ge=0)

@@ -37,6 +37,10 @@ type Trace = {
 export type Snapshot = {
   phase: Phase;
   readinessCheck: "queued" | "running" | "retrying" | null;
+  progress: { generated: number; limit: number } | null;
+  supportCode: string | null;
+  previousVisit: string | null;
+  playbackTotals: { total: number; dropped: number } | null;
   source: "personal image" | "bundled image" | null;
   settings: Options | null;
   message: string;
@@ -53,10 +57,24 @@ export type Snapshot = {
   start: number;
   skippedCallbacks: number;
 };
+function getLastVisit(): string | null {
+  try {
+    return (
+      sessionStorage.getItem("world-preview.last-visit")?.slice(0, 320) || null
+    );
+  } catch {
+    return null;
+  }
+}
+
 function initial(): Snapshot {
   return {
     phase: "idle",
     readinessCheck: null,
+    progress: null,
+    supportCode: null,
+    previousVisit: getLastVisit(),
+    playbackTotals: null,
     source: null,
     settings: null,
     message: "",
@@ -91,6 +109,7 @@ type Attempt = {
   generation: number | null;
   pendingReset: boolean;
   nextSeq: number;
+  sceneName: string;
   inputs: Map<number, number>;
   frames: { time: number; counter: number }[];
   last: number | null;
@@ -200,6 +219,7 @@ export class WorldSession {
       generation: null,
       pendingReset: false,
       nextSeq: 0,
+      sceneName: scene.encoded ? "Your image" : scene.name,
       inputs: new Map(),
       frames: [],
       last: null,
@@ -432,6 +452,32 @@ export class WorldSession {
             }
           : {}),
       });
+    } else if (data.type === "session_reference") {
+      const code = data.support_code;
+      if (
+        !this.state.supportCode &&
+        typeof code === "string" &&
+        /^[a-f0-9]{12}$/.test(code)
+      ) {
+        this.update({ supportCode: code });
+        this.log("Support code", code);
+      }
+    } else if (data.type === "world_progress") {
+      if (
+        a.pendingReset ||
+        a.generation !== data.generation ||
+        !num(data.generated) ||
+        !num(data.limit) ||
+        !Number.isInteger(data.generated) ||
+        !Number.isInteger(data.limit) ||
+        data.limit <= 0 ||
+        data.generated < (this.state.progress?.generated ?? 0) ||
+        data.generated > data.limit
+      )
+        return;
+      this.update({
+        progress: { generated: data.generated, limit: data.limit },
+      });
     } else if (data.type === "trace") {
       const stage = safeKey(data.stage);
       if (!stage) return;
@@ -644,6 +690,7 @@ export class WorldSession {
       hasVideo: false,
       configured: false,
       latency: null,
+      progress: null,
       message: "Restarting this world…",
     });
     a.session.send({ type: "reset" });
@@ -692,6 +739,24 @@ export class WorldSession {
       message: "Releasing the session…",
     });
     this.log(phase === "failed" ? "Session failed" : "Session ended", message);
+    const playback = this.video?.srcObject && this.video.getVideoPlaybackQuality?.();
+    if (playback && playback.totalVideoFrames > 0) {
+      const { totalVideoFrames: total, droppedVideoFrames: dropped } = playback;
+      this.update({ playbackTotals: { total, dropped } });
+      this.log("Browser playback", total + " total frames · " + dropped + " dropped");
+    }
+    const receipt = [
+      a.sceneName,
+      message,
+      this.state.supportCode && "Support " + this.state.supportCode,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    try {
+      sessionStorage.setItem("world-preview.last-visit", receipt);
+    } catch {
+      /* Storage is optional. */
+    }
     if (a.frameCallback !== undefined)
       this.video?.cancelVideoFrameCallback(a.frameCallback);
     a.controller.abort();

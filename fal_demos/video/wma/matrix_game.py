@@ -11,13 +11,17 @@ import base64
 import binascii
 import concurrent.futures
 import io
+import json
 import logging
+import math
 import os
+import secrets
 import shutil
 import subprocess
 import tempfile
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, ClassVar, Literal
@@ -50,6 +54,7 @@ FRAMES_PER_CHUNK = 12  # 3 latents decode to 12 frames (9 for the first chunk).
 MAX_LATENT_FRAMES = 360  # Upstream default. About 1437 frames per world.
 SCENE_COUNT = 17  # Images in demo_images/universal at the pinned commit.
 DEFAULT_MODE = "prefill"
+WORLD_FRAME_LIMIT = (MAX_LATENT_FRAMES // LATENT_PER_CHUNK) * FRAMES_PER_CHUNK - 3
 CAMERA_STEP = 0.1  # Upstream mouse value for one camera step.
 
 COMMANDS = (
@@ -104,6 +109,18 @@ class Trace(BaseModel):
     gpu_mib: float | None = None
 
 
+class SessionReference(BaseModel):
+    type: Literal["session_reference"] = "session_reference"
+    support_code: str
+
+
+class WorldProgress(BaseModel):
+    type: Literal["world_progress"] = "world_progress"
+    generation: int
+    generated: int
+    limit: int = WORLD_FRAME_LIMIT
+
+
 class BenchmarkRequest(BaseModel):
     scene: int = Field(default=0, ge=0, lt=SCENE_COUNT)
 
@@ -129,6 +146,8 @@ ServerMessage = Annotated[
     Configured
     | ResetApplied
     | Trace
+    | WorldProgress
+    | SessionReference
     | fal.wma.ErrorMessage
     | fal.wma.StreamExhaustedMessage,
     Field(discriminator="type"),
@@ -512,6 +531,16 @@ class WorldSession:
         self.restart: tuple | None = None
         self.epoch = 0
         self.sequence = 0
+        self.support_code = secrets.token_hex(6)
+        self.control_messages = 0
+        self.sampled_messages = 0
+        self.control_samples = 0
+        self.total_frames = 0
+        self.world_frames = 0
+        self.worlds_started = 0
+        self.last_scene = None
+        self.end_reason = "session_closed"
+        self.step_ms = deque(maxlen=MAX_LATENT_FRAMES // LATENT_PER_CHUNK)
         self.pending_edge = None
         self.signal = threading.Event()
         self.fallback = None
@@ -523,6 +552,7 @@ class WorldSession:
         session.on_message("reset", self.on_reset)
 
     def channel_open(self):
+        self.session.send(SessionReference(support_code=self.support_code).model_dump())
         # Stock clients receive the bundled default after a brief setup grace period.
         self.fallback = self.loop.call_later(2, self.default_if_needed)
 
@@ -538,6 +568,7 @@ class WorldSession:
             self.session.send({"type": "error", "error": str(exc)[:200]})
             return
         with self.lock:
+            self.control_messages += 1
             self.keys.update(list(parsed.active), list(parsed.activated))
             self.sequence = parsed.seq
             if parsed.activated:
@@ -581,6 +612,7 @@ class WorldSession:
         with self.lock:
             self.epoch += 1
             self.restart = (self.epoch, scene, ack, image, debug, mode, seed)
+            self.sampled_messages = self.control_messages
             self.keys = fal.wma.KeyState(KEY_ORDER, KEY_CONFLICTS)
             self.sequence = 0
             self.pending_edge = None
@@ -622,6 +654,9 @@ class WorldSession:
                         scene, image = selected, new_image
                     if opt_debug is not None:
                         debug, mode, seed = opt_debug, opt_mode, opt_seed
+                    self.last_scene = scene
+                    self.world_frames = 0
+                    self.worlds_started += 1
                     started = time.monotonic()
                     world = self.engine.new_world(scene, image, mode, seed)
                     if epoch != self.epoch or self.stop.is_set():
@@ -635,10 +670,14 @@ class WorldSession:
                     chunks = 0
                     while not self.stop.is_set() and epoch == self.epoch:
                         if world.finished:
+                            self.end_reason = "frame_limit"
                             self.finish()
                             return
                         with self.lock:
                             keys = self.keys.sample()
+                            if self.control_messages != self.sampled_messages:
+                                self.control_samples += 1
+                                self.sampled_messages = self.control_messages
                             seq = (
                                 self.sequence
                                 if self.pending_edge is None
@@ -647,9 +686,19 @@ class WorldSession:
                             self.pending_edge = None
                         started = time.monotonic()
                         frames = self.engine.step(world, keys)
+                        self.step_ms.append((time.monotonic() - started) * 1000)
+                        self.total_frames += len(frames)
+                        self.world_frames += len(frames)
                         if debug and (chunks == 0 or chunks % 10 == 0):
                             self.trace("generate_chunk", started, epoch, seq)
                         chunks += 1
+                        if chunks == 1 or chunks % 4 == 0 or world.finished:
+                            self.session.send(
+                                WorldProgress(
+                                    generation=epoch,
+                                    generated=self.world_frames,
+                                ).model_dump()
+                            )
                         for frame in frames:
                             if epoch != self.epoch:
                                 break
@@ -663,6 +712,7 @@ class WorldSession:
                                 return
                     del world
         except Exception:
+            self.end_reason = "generation_error"
             logger.exception("generation failed")
             self.session.send({"type": "error", "error": "generation failed"})
             self.loop.call_soon_threadsafe(self.end_session)
@@ -706,6 +756,30 @@ class WorldSession:
             self.fallback.cancel()
         if self.thread.is_alive():
             await asyncio.to_thread(self.thread.join)
+        timings = sorted(self.step_ms)
+        print(
+            json.dumps(
+                {
+                    "event": "world_session_end",
+                    "support_code": self.support_code,
+                    "request_id": self.session.request_id,
+                    "reason": self.end_reason,
+                    "worlds_started": self.worlds_started,
+                    "last_scene": "upload"
+                    if self.last_scene == -1
+                    else self.last_scene,
+                    "generated_frames": self.total_frames,
+                    "last_world_frames": self.world_frames,
+                    "control_messages": self.control_messages,
+                    "chunks_with_new_input": self.control_samples,
+                    "timed_chunks": len(timings),
+                    "step_p95_ms": round(timings[math.ceil(0.95 * len(timings)) - 1], 1)
+                    if timings
+                    else None,
+                }
+            ),
+            flush=True,
+        )
 
 
 class MatrixGameApp(

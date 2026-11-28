@@ -1337,3 +1337,54 @@ details[open] .toggle {
     }
   }
 }
+
+.direction-pair {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+.direction-pair .key {
+  min-width: 2.25rem;
+  min-height: 2.1rem;
+}
+.vertical-keys {
+  margin-top: 0.5rem;
+}
+.progress-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.progress-count label {
+  font-weight: 600;
+  color: var(--ink);
+}
+.progress-count span {
+  font: 0.77rem var(--mono);
+}
+.world-limit progress {
+  width: 100%;
+  height: 0.35rem;
+  display: block;
+  margin: 0.45rem 0;
+  accent-color: #357148;
+}
+.world-limit p {
+  margin: 0;
+}
+.previous-visit {
+  font-size: 0.83rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.previous-visit b {
+  color: var(--ink);
+  margin-right: 0.5rem;
+}
+@media (pointer: coarse) {
+  .direction-pair .key {
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+  }
+}
