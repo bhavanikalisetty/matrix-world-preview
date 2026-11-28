@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { firstTopicHref } from "../app/appendix/topics";
 import { chapters } from "./Slides";
 
 // Keep earlier evidence links useful from the earlier technical review.
@@ -21,6 +23,7 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
 }
 
 export default function Presentation() {
+  const router = useRouter();
   const [active, setActive] = useState(0);
   const [canExpand, setCanExpand] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -48,13 +51,20 @@ export default function Presentation() {
     };
   }, []);
 
-  const go = useCallback((index: number) => {
-    const target = chapters[index];
-    if (!target) return;
-    window.location.hash = target.id;
-    setActive(index);
-    stage.current?.scrollTo({ top: 0, behavior: "instant" });
-  }, []);
+  const go = useCallback(
+    (index: number) => {
+      if (index === chapters.length) {
+        router.push(firstTopicHref);
+        return;
+      }
+      const target = chapters[index];
+      if (!target) return;
+      window.location.hash = target.id;
+      setActive(index);
+      stage.current?.scrollTo({ top: 0, behavior: "instant" });
+    },
+    [router],
+  );
 
   const toggleFullscreen = useCallback(async () => {
     try {
@@ -168,11 +178,21 @@ export default function Presentation() {
             <Chevron direction="left" />
           </button>
           <button
-            disabled={active === chapters.length - 1}
             onClick={() => go(active + 1)}
-            aria-label="Next slide"
+            className={
+              active === chapters.length - 1 ? "next-topic" : undefined
+            }
+            aria-label={
+              active === chapters.length - 1
+                ? "Next appendix topic"
+                : "Next slide"
+            }
           >
-            <Chevron direction="right" />
+            {active === chapters.length - 1 ? (
+              "Next"
+            ) : (
+              <Chevron direction="right" />
+            )}
           </button>
         </div>
         <div

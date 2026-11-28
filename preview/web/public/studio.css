@@ -1388,3 +1388,114 @@ details[open] .toggle {
     min-height: 2.65rem;
   }
 }
+
+.entry-guide {
+  position: absolute;
+  z-index: 2;
+  left: clamp(0.65rem, 2vw, 1.4rem);
+  bottom: clamp(0.65rem, 2vw, 1.4rem);
+  width: min(24rem, calc(100% - 4.7rem));
+  padding: 0.85rem 1rem 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line-deep);
+  border-radius: 0.3rem;
+  box-shadow: 3px 3px 0 #1113;
+}
+.entry-guide.collapsed {
+  width: auto;
+  padding: 0 0.6rem;
+}
+.guide-top,
+.guide-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.guide-top {
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.guide-count {
+  font: 0.7rem var(--mono);
+  margin-left: 0.45rem;
+  color: var(--muted);
+}
+.entry-guide h3 {
+  font-size: clamp(1.05rem, 1.65vw, 1.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1.14;
+  margin: 0.4rem 0;
+  text-wrap: balance;
+}
+.entry-guide p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--ink);
+}
+.entry-guide kbd {
+  display: inline-block;
+  border: 1px solid var(--line-deep);
+  border-bottom-width: 2px;
+  border-radius: 0.17rem;
+  min-width: 1.3em;
+  text-align: center;
+  font: 0.88em var(--mono);
+  background: var(--panel);
+}
+.entry-guide button {
+  min-height: 1.9rem;
+  padding: 0.2rem 0.45rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-deep);
+  border-radius: 0.2rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.guide-top button,
+.guide-auto {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-top button {
+  margin-right: -0.4rem;
+}
+.guide-nav {
+  margin-top: 0.65rem;
+}
+.guide-nav .guide-auto {
+  margin-left: auto;
+  border-color: transparent;
+}
+.entry-guide button:hover {
+  background: var(--panel);
+}
+@media (max-width: 690px) {
+  .workspace.in-session .stage:has(.entry-guide:not(.collapsed)) {
+    min-height: 15rem;
+  }
+  .entry-guide {
+    width: min(22rem, calc(100% - 4rem));
+    padding: 0.5rem 0.65rem;
+  }
+  .entry-guide h3 {
+    margin: 0.23rem 0;
+  }
+  .entry-guide p {
+    font-size: 0.83rem;
+    line-height: 1.37;
+  }
+  .guide-nav {
+    margin-top: 0.4rem;
+    gap: 0.22rem;
+  }
+  .entry-guide button {
+    font-size: 0.73rem;
+  }
+}

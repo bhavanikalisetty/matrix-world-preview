@@ -2,6 +2,10 @@
 
 Suggested owners are Applied Inference, Compute and one customer research lead. Start with a replay fixture and an offline comparison. Agree on a separate budget before training. The Matrix-Game pilot tested serving and fixed actions. It did not run RL training or demonstrate a policy improvement.
 
+## What a model team could do on fal
+
+Let the team save a consented WMA session as an eval. On each release, replay the same starting image and actions and compare the results. To train an agent, load that scene in a runnable copy of the world model on fal Compute. The agent can take different actions and learn from an outcome the team can score. The same scenes can serve as regression tests and training tasks. Track how many serving teams return to run evals or paid training on Compute.
+
 ## Pick one task
 
 Ask the partner for a task, allowed actions, horizon, trusted evaluation set and a policy baseline. One possible game task is orienting toward a marked landmark from a known starting state. Have the team label task success on examples before choosing a reward. Decline environments where the camera can make the target disappear and accidentally earn a high reward. Check held-out images for this case.

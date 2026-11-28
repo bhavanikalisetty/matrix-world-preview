@@ -9,60 +9,8 @@ import costs from "../../../public/benchmarks/cohort-cost.json";
 import recovery from "../../../public/benchmarks/cold-recovery.json";
 import "./reading.css";
 
-type Topic = { title: string; file?: string; slide: string };
-const topics: Record<string, Topic> = {
-  market: {
-    title: "Where fal competes",
-    file: "briefs/market-position.md",
-    slide: "market",
-  },
-  evidence: {
-    title: "Test methods and results",
-    file: "evidence.md",
-    slide: "appendix",
-  },
-  implementation: {
-    title: "Implementation backlog",
-    file: "agents.md",
-    slide: "appendix",
-  },
-  "cold-starts": { title: "Cold starts and recovery", slide: "readiness" },
-  "session-trace": {
-    title: "Trace a player’s session",
-    file: "briefs/session-trace.md",
-    slide: "readiness",
-  },
-  "warm-starts": { title: "Ten matched warm starts", slide: "browser-trial" },
-  "model-benchmark": {
-    title: "Test the inference adapter",
-    file: "briefs/model-benchmark.md",
-    slide: "browser-trial",
-  },
-  "serving-cost": {
-    title: "What keeping a GPU warm costs",
-    file: "briefs/cohort-cost.md",
-    slide: "economics",
-  },
-  "release-checks": {
-    title: "Fix the browser quick start",
-    file: "briefs/release-checks.md",
-    slide: "follow-ups",
-  },
-  "scene-quality": {
-    title: "Moonlit lake with the camera still",
-    slide: "follow-ups",
-  },
-  "partner-launch": {
-    title: "Distribution and startup credits",
-    file: "briefs/partner-launch.md",
-    slide: "follow-ups",
-  },
-  "replay-to-training": {
-    title: "Test a policy on fal Compute",
-    file: "briefs/replay-to-training.md",
-    slide: "follow-ups",
-  },
-};
+import { topics, topicOrder } from "../topics";
+import AppendixPager from "../../../components/AppendixPager";
 
 // Render only the Markdown checked into this repository. Resolve its links from
 // the original file so the same source works for agents and human readers.
@@ -240,7 +188,7 @@ function CostStudy() {
 }
 
 export function generateStaticParams() {
-  return Object.keys(topics).map((topic) => ({ topic }));
+  return topicOrder.map((topic) => ({ topic }));
 }
 type PageProps = { params: Promise<{ topic: string }> };
 export async function generateMetadata({
@@ -276,10 +224,8 @@ export default async function ReadingPage({ params }: PageProps) {
         {topic === "scene-quality" && <SceneReplay />}
         {topic === "serving-cost" && <CostStudy />}
         {html && <div dangerouslySetInnerHTML={{ __html: html }} />}
-        <footer>
-          <a href="/#appendix">Back to the appendix</a>
-        </footer>
       </main>
+      <AppendixPager topic={topic} />
     </>
   );
 }

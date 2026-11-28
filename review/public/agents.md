@@ -9,8 +9,8 @@ Each recommendation below has a suggested owner, a starting point in the code an
 | Priority | First deliverable | Suggested owner | Completion check |
 |---|---|---|---|
 | 1. First playable visit | Publish the verified WebRTC client and one lookup from browser support code to terminal runner record. | WMA SDK, Developer Experience, Serverless observability | Reproduce a cold start, busy seat, cancel, normal leave, lost connection and model exhaustion. Show the first generated frame and usable control when play succeeds. Record an explicit unknown when an observer disappears. |
-| 2. Verified prefill | Ship the Matrix-Game image conditioning shortcut with the original eager path, a compatibility test and a fallback. | Inference and Examples | Match all conditioning values on pinned fixtures. Repeat the warm browser comparison and check steering delay, cadence and image quality before release. |
-| 3. Cohort economics | Join play intervals and failed opens to the same app, revision and metering window. Replay the actual arrivals under two idle policies. | Serverless Billing and Analytics | Reconcile GPU and admission charges to the bill within stated rounding and posting lag. Show cost per playable minute and the fraction of visitors meeting the agreed entry deadline. Handle zero playable minutes. |
+| 2. Model release benchmarks | Ship the saved browser comparison with the verified Matrix-Game prefill, the original encoder and a fallback. | Inference and Examples | Match all conditioning values on pinned fixtures. Repeat the warm browser comparison and check steering delay, cadence and image quality before release. |
+| 3. GPU idle policy | Join play intervals and failed opens to the same app, revision and metering window. Replay the actual arrivals under two idle policies. | Serverless Billing and Analytics | Reconcile GPU and admission charges to the bill within stated rounding and posting lag. Show cost per playable minute and the fraction of visitors meeting the agreed entry deadline. Handle zero playable minutes. |
 
 ### 1. Make the visit diagnosable
 
@@ -24,9 +24,11 @@ Start with the [session trace contract](./briefs/session-trace.md) and [docs rel
 - **Monitoring:** Define first display at browser presentation. Count activation after an intended visit reaches its first correct frame and a sampled control. Mark hidden-tab intervals separately. Expose gross unknown exits; do not infer a network failure solely from a missing terminal event.
 - **Release test:** Start with zero runners. Play, cancel during a cold start, retry, force relay, restart, disconnect and check that another visitor gets the slot. Verify the floor, the runner’s terminal state and the account GPU count. Keep synthetic client tests separate from metered GPU trials.
 
-### 2. Release the measured inference change
+### 2. Benchmark each model release
 
 Inspect `fal_demos/video/wma/matrix_conditioning.py`, the Matrix-Game adapter and its conditioning tests in the reference repository. The eager encoder handles one real frame followed by 1,436 blanks. Reuse the tail only after the complete causal encoder state repeats on zero input. Compare the full tensor with eager on supported checkpoints and seed images. Keep eager available as a fallback for a pipeline that fails parity or cannot establish a stable state. Add fixed-seed browser checks for action influence, input-to-display, delivered FPS and gaps. Recheck the new image path and reset across two distinct images. [Matched release runs](./benchmarks/release-pairs.json) · [Model benchmark brief](./briefs/model-benchmark.md)
+
+Save the baseline, candidate, approved inputs and test thresholds together. Run the same release suite on the next revision. Track the time the model team spends on its second launch and whether it uses fal for paid serving again. For a new architecture, keep the comparison protocol and choose output checks that fit the model.
 
 ### 3. Put cost next to latency
 

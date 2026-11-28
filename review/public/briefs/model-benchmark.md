@@ -2,6 +2,12 @@
 
 Suggested owners: model adapter, inference engineering and the customer’s checkpoint owner. Status: workload-specific experiment.
 
+## Make model releases comparable
+
+Give model teams a saved set of inputs, an accepted version and one command to compare a candidate. Pin the model revision, runtime, hardware and seed. Report time to first usable output, output quality, peak memory and metered cost per accepted output. For a world model, replay the same controls and report keypress-to-screen latency, frame gaps and cost per playable minute. For a batch image model, compare completed images on the same inputs. Save both results with the release so the team can rerun its tests on the next version.
+
+Ship the prefill shortcut only on Matrix-Game revisions that pass the full conditioning comparison. Other encoders need their own measurements and quality thresholds. Keep the previous working version available.
+
 ## Baseline
 
 In the pinned Matrix-Game example, admission uses one stateful session per runner. An image-cache miss conditions one image plus 1,436 blank frames for a 360-latent horizon. The first generation step consumes three latent positions. The upstream VAE uses one initial frame and groups of four. These shapes alone do not predict latency, memory or cost savings.

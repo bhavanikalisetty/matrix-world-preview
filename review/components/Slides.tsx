@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 const demo = "https://world-preview-lab.vercel.app";
-const github = "https://github.com/bhavanikalisetty/matrix-world-preview";
 
 function Title({ children }: { children: ReactNode }) {
   return <h2 className="headline">{children}</h2>;
@@ -51,9 +50,9 @@ function Market() {
       <figure
         className="position-map"
         role="img"
-        aria-label="Market positioning. The vertical axis runs from catalog models to a studio’s own model. The horizontal axis runs from model endpoints to managed player sessions. Higgsfield and fal Model APIs offer catalog endpoints. fal Worlds offers live catalog sessions. Modal and Baseten host a studio’s model. Daydream Scope and fal WMA stream video from a studio’s model to the browser. The proposed WMA adds recovery and cost per playable minute."
+        aria-label="Market positioning. The vertical axis runs from catalog models to a team’s own model. The horizontal axis runs from model endpoints to managed player sessions. Higgsfield and fal Model APIs offer catalog endpoints. fal Worlds offers live catalog sessions. Modal and Baseten host a team’s model. Daydream Scope and fal WMA stream video from a team’s model to the browser. The proposed WMA adds startup recovery, release benchmarks and cost per playable minute."
       >
-        <div className="model-axis upper">Studio’s own model</div>
+        <div className="model-axis upper">Team’s own model</div>
         <div className="map-plane" aria-hidden="true">
           <span className="delivery-axis endpoint">Model endpoint</span>
           <span className="delivery-axis session">Managed player session</span>
@@ -88,8 +87,12 @@ function Market() {
         <div className="model-axis lower">Catalog model</div>
       </figure>
       <p className="takeaway">
-        A studio should be able to <b>deploy its model, send players a link and
-        see what a minute of play costs.</b>
+        fal already serves a team’s model and streams video to its players.
+        <b>
+          {" "}
+          I’d have fal recover failed starts, test new releases and report the
+          cost per playable minute.
+        </b>
       </p>
       <div className="references">
         <LinkOut href="/appendix/market/">
@@ -108,10 +111,10 @@ function Decision() {
         <li>
           <span className="rank">1</span>
           <div>
-            <h3>Wait for the runner before opening WebRTC</h3>
+            <h3>Recover sessions when a GPU takes time to start</h3>
             <p>
-              Let players cancel or retry while the model loads. Give support a
-              trace for each visit.
+              Open WebRTC when the GPU is ready. Let players retry a failed
+              connection.
             </p>
           </div>
           <span className="owner">WMA SDK</span>
@@ -119,10 +122,10 @@ function Decision() {
         <li>
           <span className="rank">2</span>
           <div>
-            <h3>Ship prefill in the Matrix-Game example</h3>
+            <h3>Benchmark each model before release</h3>
             <p>
-              Reuse the image encoder’s state. Check output quality and steering
-              on each release.
+              Start with Matrix-Game. Compare what players see, how long they
+              wait and how quickly controls respond.
             </p>
           </div>
           <span className="owner">Inference + Examples</span>
@@ -130,10 +133,10 @@ function Decision() {
         <li>
           <span className="rank">3</span>
           <div>
-            <h3>Show when to keep a GPU warm</h3>
+            <h3>Recommend an idle timeout from real traffic</h3>
             <p>
-              Use real traffic to compare GPU cost and player wait times across
-              idle settings.
+              Show how much each timeout costs and how many players would face a
+              cold start.
             </p>
           </div>
           <span className="owner">Serverless Analytics</span>
@@ -143,21 +146,53 @@ function Decision() {
   );
 }
 
+function Sessions() {
+  return (
+    <>
+      <Title>My proxy timed out during GPU setup</Title>
+      <div className="diagnosis">
+        <div>
+          <p className="label">My proxy stopped waiting</p>
+          <strong className="numeral">5m 03s</strong>
+        </div>
+        <div>
+          <p className="label">The runner finished setup</p>
+          <strong className="numeral">11m 47s</strong>
+        </div>
+      </div>
+      <p className="chart-note">
+        Slower of two cold starts. Each duration starts on its own clock.
+      </p>
+      <div className="recovery-test">
+        <h3>Open WebRTC when the runner is ready</h3>
+        <p>
+          I tested the new flow from zero GPUs. I cancelled during setup, tried
+          again and could play 117 seconds after retry.
+        </p>
+      </div>
+      <div className="references">
+        <LinkOut href="/appendix/cold-starts/">Cold-start tests</LinkOut>
+        <LinkOut href="/appendix/session-trace/">SDK proposal</LinkOut>
+      </div>
+    </>
+  );
+}
+
 function Proof() {
   return (
     <>
-      <Title>The first frame came 10 seconds sooner</Title>
+      <Title>Prefill cut the first-frame wait by 59%</Title>
       <p className="lead">
-        Matrix-Game encodes a photo followed by 1,436 blank frames. Prefill
-        reuses the encoder state once it repeats.
+        Matrix-Game’s encoder kept processing blank frames after its state
+        stopped changing. Prefill skips that work.
       </p>
       <div className="proof">
         <figure className="entry-chart">
-          <figcaption>From Enter to first frame · median</figcaption>
+          <figcaption>From Enter to first displayed frame · median</figcaption>
           <div className="bar-row">
             <span>Original</span>
             <div className="bar-axis">
-              <div className="bar original" style={{ width: "92.8%" }}>
+              <div className="bar original" style={{ width: "100%" }}>
                 <b>
                   16.70<span>s</span>
                 </b>
@@ -167,7 +202,10 @@ function Proof() {
           <div className="bar-row">
             <span>Prefill</span>
             <div className="bar-axis">
-              <div className="bar prefill" style={{ width: "38.3%" }}>
+              <div
+                className="bar prefill"
+                style={{ width: (6.89 / 16.7) * 100 + "%" }}
+              >
                 <b>
                   6.89<span>s</span>
                 </b>
@@ -176,61 +214,21 @@ function Proof() {
           </div>
         </figure>
         <aside className="result">
-          <p className="label">From keypress to screen · median</p>
+          <p className="label">Keypress to screen · median</p>
           <strong className="numeral">
             1.09<span> s</span>
           </strong>
-          <p>with prefill, down from 1.10 s</p>
+          <p>with prefill, versus 1.10 s before</p>
         </aside>
       </div>
       <p className="takeaway">
-        Prefill cut the median wait by <b>59%</b> and started faster in all ten
-        pairs. Steering still took about a second.
+        All ten images started faster.{" "}
+        <b>Run the same player tests on the next model release.</b>
       </p>
       <div className="references">
-        <span>10 images · both versions on the same warm H100</span>
-        <LinkOut href="/appendix/warm-starts/">Paired runs</LinkOut>
-        <LinkOut href={github}>Code</LinkOut>
-      </div>
-    </>
-  );
-}
-
-function Sessions() {
-  return (
-    <>
-      <Title>The proxy timed out before the GPU was ready</Title>
-      <p className="lead">
-        My proxy held the connection open while the model loaded. On the slower
-        of two cold starts, the request timed out.
-      </p>
-      <div className="diagnosis">
-        <div>
-          <p className="label">Proxy timeout</p>
-          <strong className="numeral">5m 03s</strong>
-        </div>
-        <div>
-          <p className="label">Runner setup</p>
-          <strong className="numeral">11m 47s</strong>
-        </div>
-      </div>
-      <figure className="recovery-test">
-        <figcaption>Cold-start recovery test</figcaption>
-        <p>
-          I cancelled during setup and tried again. The first frame appeared{" "}
-          <b>117 seconds later</b>, and I could steer.
-        </p>
-      </figure>
-      <p className="takeaway">
-        The client now polls until the runner is ready, then opens WebRTC. A
-        player can retry while the GPU finishes setup.
-      </p>
-      <div className="references">
-        <LinkOut href="/appendix/evidence/">Cold-start timings</LinkOut>
-        <LinkOut href="/appendix/cold-starts/">Recovery test</LinkOut>
-        <LinkOut href="/appendix/session-trace/">
-          Browser and runner trace
-        </LinkOut>
+        <span>10 paired runs on a warm H100</span>
+        <LinkOut href="/appendix/warm-starts/">Paired results</LinkOut>
+        <LinkOut href="/appendix/model-benchmark/">Release checks</LinkOut>
       </div>
     </>
   );
@@ -239,69 +237,64 @@ function Sessions() {
 function Cost() {
   return (
     <>
-      <Title>A warm GPU can cost less</Title>
-      <p className="lead">
-        The cheaper idle setting depends on when the next player arrives.
-      </p>
-      <div className="cost-layout">
-        <div className="unit-cost">
-          <p className="label">Measured · 20 warm visits</p>
-          <strong className="numeral">$0.154</strong>
-          <h3>per playable minute</h3>
-          <p>$0.6144 in GPU and CPU usage for 3.99 minutes of play.</p>
-        </div>
-        <div className="policy">
-          <p className="label">Modeled · GPU cost between visits</p>
-          <table>
-            <caption className="sr-only">
-              GPU cost and runner state at the next arrival
-            </caption>
-            <thead>
-              <tr>
-                <th>Next arrival</th>
-                <th>
-                  Stay warm
-                  <br />1 min
-                </th>
-                <th>
-                  Stay warm
-                  <br />5 min
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>After 3 min</th>
-                <td>
-                  $0.46<small>Cold start</small>
-                </td>
-                <td className="better">
-                  $0.23<small>Warm</small>
-                </td>
-              </tr>
-              <tr>
-                <th>After 7 min</th>
-                <td className="better">
-                  $0.46<small>Cold start</small>
-                </td>
-                <td>
-                  $0.76<small>Cold start</small>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <p>H100 at $4.50/hour. Each cold start adds 307 seconds of setup.</p>
+      <Title>Three minutes idle cost less than a restart</Title>
+      <figure className="policy policy-matrix">
+        <table>
+          <caption>Simulated GPU cost between visits</caption>
+          <thead>
+            <tr>
+              <th scope="col">Idle timeout</th>
+              <th scope="col">Next player in 3 min</th>
+              <th scope="col">Next player in 7 min</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1 minute</th>
+              <td>
+                $0.46<small>Restart GPU</small>
+              </td>
+              <td className="better">
+                $0.46<small>Restart GPU</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">5 minutes</th>
+              <td className="better">
+                $0.23<small>GPU still warm</small>
+              </td>
+              <td>
+                $0.76<small>Restart GPU</small>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Lower-cost choice</th>
+              <td>Keep warm · half the cost</td>
+              <td>Shut down · save $0.30</td>
+            </tr>
+          </tfoot>
+        </table>
+        <figcaption>
+          One H100 at $4.50/hour. Restarting takes 5m 07s in this simulation.
+        </figcaption>
+      </figure>
+      <div className="metered">
+        <strong>15.4¢</strong>
+        <div>
+          <b>Measured cost per playable minute</b>
+          <p>
+            20 warm visits. GPU and CPU usage totaled $0.6144 for 3.99 minutes
+            of play.
+          </p>
         </div>
       </div>
-      <p className="takeaway">
-        In <b>Serverless Usage</b>, show cost per playable minute alongside the
-        share of visitors who get in on time.
-      </p>
       <div className="references">
-        <LinkOut href="/appendix/serving-cost/">Metered charges</LinkOut>
         <LinkOut href="/appendix/serving-cost/#sim-title">
-          Try the traffic simulation
+          Try different arrival patterns
         </LinkOut>
+        <LinkOut href="/appendix/serving-cost/">Usage records</LinkOut>
       </div>
     </>
   );
@@ -310,18 +303,24 @@ function Cost() {
 function FollowOns() {
   return (
     <>
-      <Title>What else I’d change</Title>
+      <Title>What else model teams could do on fal</Title>
       <div className="follow-ons">
         <div>
-          <h3>Fix the setup guide</h3>
+          <h3>Show which permissions the API key needs</h3>
           <p>
-            Publish the SDK versions we tested, the three queue permissions and
-            how to confirm the GPU shut down.
+            My key could start a job but couldn’t read its status. Show
+            developers how to grant submit, read and cancel access.
           </p>
-          <LinkOut href="/appendix/release-checks/">Docs fixes</LinkOut>
+          <LinkOut href="/appendix/release-checks/">
+            Quick-start changes
+          </LinkOut>
         </div>
         <div>
-          <h3>Replay scenes that break</h3>
+          <h3>Replay a scene that failed</h3>
+          <p>
+            The cabin broke apart while the camera stood still. Use this scene
+            to test the next model version.
+          </p>
           <div className="replay-example">
             <figure>
               <img
@@ -347,24 +346,22 @@ function FollowOns() {
           </LinkOut>
         </div>
         <div>
-          <h3>Help partners find customers</h3>
+          <h3>Put a live model in a buyer’s hands</h3>
           <p>
-            Give studios a playable link and labs a private buyer trial. Use
-            existing startup credits first.
+            Give research labs a private demo where buyers can try their own
+            images. Let consumer teams share a playable link.
           </p>
           <LinkOut href="/appendix/partner-launch/">
-            Distribution and credits
+            Partner launch plan
           </LinkOut>
         </div>
         <div>
-          <h3>Try policy training on Compute</h3>
+          <h3>Turn play sessions into evals and training</h3>
           <p>
-            Turn an approved replay into a task with a reset and a reward. Train
-            one policy and test it on new scenes.
+            Save a scene and its player actions as an eval. Let agents try new
+            actions in that world on fal Compute.
           </p>
-          <LinkOut href="/appendix/replay-to-training/">
-            Training experiment
-          </LinkOut>
+          <LinkOut href="/appendix/replay-to-training/">Compute pilot</LinkOut>
         </div>
       </div>
     </>
@@ -374,42 +371,28 @@ function FollowOns() {
 function Close() {
   return (
     <>
-      <Title>Manage the session from entry to exit</Title>
-      <p className="lead">
-        fal ran my model and connected the browser. I still had to build
-        recovery, test the first frame and calculate what a minute of play cost.
-      </p>
-      <div className="closing-results">
+      <Title>Make the next model easier to launch on fal</Title>
+      <div className="release-handoff">
         <section>
-          <h3>Time to first frame</h3>
-          <p className="closing-value">6.9 s</p>
-          <p>
-            Down from 16.7 s on a warm H100, a 59% reduction. Steering still
-            took 1.09 s.
-          </p>
+          <h3>What model teams bring</h3>
+          <p>The new model and the scenes it needs to handle.</p>
         </section>
         <section>
-          <h3>Cold starts per 100 visits</h3>
-          <p className="closing-value">25</p>
+          <h3>What fal should carry forward</h3>
           <p>
-            Down from 100 in the simulation. With 75 short gaps between visits,
-            the five-minute timeout also saved $10.02.
+            Session recovery, tests from real play and the cost history for each
+            release.
           </p>
         </section>
       </div>
-      <p className="takeaway">
-        <b>Ship recovery in the WMA client first.</b> Make it the default when
-        more players reach a first turn on two models within the agreed latency
-        and cost limits.
-      </p>
-      <p className="adoption">
-        Then track whether studios use fal for their next paid release.
+      <p className="close-ask">
+        <b>Start with recovery on two models.</b> Count how many players get in
+        and make their first move.
       </p>
       <div className="references">
-        <LinkOut href="/appendix/serving-cost/#sim-title">
-          Change the simulated traffic
+        <LinkOut href="/appendix/implementation/">
+          Rollout and adoption metrics
         </LinkOut>
-        <LinkOut href="/appendix/implementation/">Rollout criteria</LinkOut>
       </div>
     </>
   );
@@ -473,19 +456,27 @@ export const chapters = [
   { id: "decision", title: "What I’d ship first", Slide: Decision },
   {
     id: "readiness",
-    title: "The proxy timed out before the GPU was ready",
+    title: "My proxy timed out during GPU setup",
     Slide: Sessions,
   },
   {
     id: "browser-trial",
-    title: "The first frame came 10 seconds sooner",
+    title: "Prefill cut the first-frame wait by 59%",
     Slide: Proof,
   },
-  { id: "economics", title: "A warm GPU can cost less", Slide: Cost },
-  { id: "follow-ups", title: "What else I’d change", Slide: FollowOns },
+  {
+    id: "economics",
+    title: "Three minutes idle cost less than a restart",
+    Slide: Cost,
+  },
+  {
+    id: "follow-ups",
+    title: "What else model teams could do on fal",
+    Slide: FollowOns,
+  },
   {
     id: "handoff",
-    title: "Manage the session from entry to exit",
+    title: "Make the next model easier to launch on fal",
     Slide: Close,
   },
   { id: "appendix", title: "Appendix", Slide: Appendix },

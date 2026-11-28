@@ -17,7 +17,7 @@ For development run `npm run dev`. On Vercel, select `review` as the Root Direct
 
 ## Present
 
-Use the previous and next buttons, arrow keys, Page Up / Page Down, Home or End. Use Contents to jump to a named slide. The hash in the address bar is a link to the current slide. Press F for full screen where the browser allows it. Browser print includes every slide.
+Use the previous and next buttons, arrow keys, Page Up / Page Down, Home or End. Use Contents to jump to a named slide. The hash in the address bar is a link to the current slide. Press F for full screen where the browser allows it. Next on the appendix slide opens the first reading. Use Next, Previous or the left and right arrow keys to move through all twelve topics. Browser print includes every slide.
 
 [Measurements and sources](public/evidence.md) · [Implementation backlog](public/agents.md)
 

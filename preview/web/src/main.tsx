@@ -1,3 +1,4 @@
+import { EntryGuide } from "./EntryGuide";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { WorldSession, api, type Mode, type Snapshot } from "./session";
@@ -629,6 +630,10 @@ function App() {
                   </button>
                 </div>
               </div>
+              {starting &&
+                snap.first === null &&
+                !snap.blockedPlay &&
+                elapsed >= 3 && <EntryGuide />}
               {snap.blockedPlay && (
                 <button
                   className="play"

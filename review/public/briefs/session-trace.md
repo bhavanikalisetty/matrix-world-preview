@@ -14,6 +14,10 @@ Open the pinned Matrix-Game example on a fresh runner, then twice on a ready run
 4. In diagnostic mode, match input sequence to generated chunk and browser display. Validate against a fixed-seed no-turn clip. Report unknown if the marker cannot be read. Avoid logging raw images, user input contents, candidate IP addresses and service credentials.
 5. Add a session timeline to the existing app analytics and link to existing runner phases by ID. Allow dropping optional client telemetry. Avoid a per-frame production upload.
 
+## Give apps a startup event they can use
+
+Expose the current startup phase, elapsed time and cancellation to the app. The demo shows a player guide while the runner starts. A research lab could show its own controls or examples. The first displayed frame dismisses the guide immediately. A slow or hidden guide must never delay playback. Measure cold and warm time from Enter to the first displayed frame. Break out queue, runner setup, signaling and generation before deciding where to cut the wait.
+
 ## Acceptance
 
 - Warm, cold, relay-only, cancel-before-ready, busy and interrupted runs each end in one outcome. A retry retains the original intent and gets fresh signaling.
