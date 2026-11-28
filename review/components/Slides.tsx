@@ -223,8 +223,8 @@ export function Readiness() {
   return (
     <>
       <Heading title="Trace a playable session">
-        One Moonlit visit returned HTTP 200 after 88 seconds. The runner log
-        did not say why the world ended.
+        One Moonlit visit returned HTTP 200 after 88 seconds. Give support one
+        code to find the browser’s exit reason and the runner log.
       </Heading>
       <ol className="trace-chain">
         <li>
@@ -252,7 +252,7 @@ export function Readiness() {
         <b>Activation</b>
         <p>
           Of 100 visitors who try to enter, how many see their chosen world and
-          complete one verified turn? Count each visitor’s retry once.
+          complete one verified turn? Count each intended visit once, including retries.
         </p>
       </div>
     </>
