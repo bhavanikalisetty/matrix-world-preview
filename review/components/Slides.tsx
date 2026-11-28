@@ -51,7 +51,7 @@ function Market() {
       <figure
         className="position-map"
         role="img"
-        aria-label="Market positioning. The vertical axis runs from catalog models to a studio’s own model. The horizontal axis runs from model endpoints to managed player sessions. Higgsfield and fal Model APIs offer catalog endpoints. fal Worlds offers live catalog sessions. Modal and Baseten host a studio’s model. Daydream Scope and fal WMA stream a studio’s model. The proposed WMA adds recovery and cost per playable minute."
+        aria-label="Market positioning. The vertical axis runs from catalog models to a studio’s own model. The horizontal axis runs from model endpoints to managed player sessions. Higgsfield and fal Model APIs offer catalog endpoints. fal Worlds offers live catalog sessions. Modal and Baseten host a studio’s model. Daydream Scope and fal WMA stream video from a studio’s model to the browser. The proposed WMA adds recovery and cost per playable minute."
       >
         <div className="model-axis upper">Studio’s own model</div>
         <div className="map-plane" aria-hidden="true">
@@ -88,8 +88,8 @@ function Market() {
         <div className="model-axis lower">Catalog model</div>
       </figure>
       <p className="takeaway">
-        <b>fal already streams a studio’s model.</b> I’d add cold-start recovery
-        and show studios what each minute of play costs.
+        A studio should be able to <b>deploy its model, send players a link and
+        see what a minute of play costs.</b>
       </p>
       <div className="references">
         <LinkOut href="/appendix/market/">
