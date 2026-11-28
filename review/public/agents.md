@@ -34,7 +34,7 @@ Save the baseline, candidate, approved inputs and test thresholds together. Run 
 
 Follow the [cohort cost brief](./briefs/cohort-cost.md). Preserve the difference between customer-visible Marketplace frame units, the app owner’s metered GPU and CPU costs and an end player’s usable minutes. Release an operator-only preview with explicit observation windows. Include cold setup, play, shared idle and failed attempts in cost attribution. Show unallocated amounts and missing client data. Keep low/typical/high occupancy scenarios available for the in-house comparison. A simulated cheaper policy can still miss the partner’s entry deadline.
 
-The demo’s **Cost per playable minute** reads the [metered usage record](./benchmarks/cohort-cost.json). It shows GPU and admission CPU costs across the same 20 warm visits as the deck. An operator view for current visits needs usage records from the provider and playback timestamps from the client.
+The demo’s **Cost per playable minute** reads the [metered usage record](./benchmarks/cohort-cost.json). It shows GPU and admission CPU costs across the same 20 warm visits as the deck. The invite-protected demo also shows posted GPU and CPU charges for the last 1 to 30 minutes through `preview/usage.mjs`. The default window ends when the visitor leaves. The separate live GPU estimate starts at confirmed readiness. A per-visit accounting view still needs to allocate cold setup and shared idle time.
 
 ### Follow-up work for partner releases
 

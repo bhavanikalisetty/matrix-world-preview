@@ -1,4 +1,5 @@
-import { CostBreakdown } from "./CostBreakdown";
+import { RecentUsage } from "./RecentUsage";
+import { benchmarkGpuRate, CostBreakdown } from "./CostBreakdown";
 import { EntryGuide } from "./EntryGuide";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -431,6 +432,9 @@ function App() {
       supportCode: snap.supportCode,
       modelProgress: snap.progress,
       browserPlayback: snap.playbackTotals,
+      estimatedGpuUsd,
+      gpuEstimateAfterReadinessSeconds: gpuSeconds,
+      gpuEstimateRateUsdPerSecond: benchmarkGpuRate,
       firstFrameMs: snap.first,
       displayedFps: snap.fps,
       longestFrameGapMs: snap.gap,
@@ -505,6 +509,19 @@ function App() {
           : config
             ? "Live sessions are offline."
             : "Checking the session server…");
+  const gpuSeconds =
+    snap.gpuReadyAt === null
+      ? null
+      : Math.max(
+          0,
+          (snap.endedAt ?? snap.start + elapsed * 1000) - snap.gpuReadyAt,
+        ) / 1000;
+  const estimatedGpuUsd =
+    gpuSeconds === null ? null : gpuSeconds * benchmarkGpuRate;
+  const billingWindowEnd =
+    snap.endedAt === null
+      ? null
+      : Math.round(performance.timeOrigin + snap.endedAt);
   const finished = snap.phase === "ended" || snap.phase === "failed";
   const metricState = snap.hasVideo
     ? "Live browser measurements"
@@ -946,6 +963,15 @@ function App() {
                 "Rolling two-second window",
               ],
               [
+                "Estimated GPU cost",
+                estimatedGpuUsd === null
+                  ? "—"
+                  : "$" + estimatedGpuUsd.toFixed(4),
+                snap.gpuReadyAt === null && finished
+                  ? "Ended before GPU readiness"
+                  : "From GPU ready to exit · $4.50/hour",
+              ],
+              [
                 "Longest frame gap",
                 metricValue(snap.gap, "time"),
                 "While this tab is visible",
@@ -967,6 +993,9 @@ function App() {
               </div>
             ))}
           </div>
+          {config?.enabled && !config.requiresInvite && (
+            <RecentUsage key={snap.start} visitEnd={billingWindowEnd} />
+          )}
           <CostBreakdown />
         </section>
         <details className="diagnostics">

@@ -75,7 +75,6 @@ export function EntryGuide() {
     <section
       ref={region}
       className={"entry-guide" + (hidden ? " collapsed" : "")}
-      data-tip={page}
       aria-label="Player guide"
       onKeyDown={(event) => {
         if (event.key === "Escape" && !hidden) {

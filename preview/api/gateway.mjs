@@ -1,4 +1,5 @@
 // Same-origin Vercel gateway. WebRTC media goes directly to the runner or TURN.
+import { getDemoUsage } from "../usage.mjs";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 const app = process.env.FAL_APP_ID || "bhavanikalisetty/matrix-world-preview";
@@ -7,8 +8,8 @@ const admission =
 const enabled = () =>
   Boolean(
     process.env.FAL_KEY &&
-      process.env.PREVIEW_SECRET &&
-      process.env.PREVIEW_INVITE,
+    process.env.PREVIEW_SECRET &&
+    process.env.PREVIEW_INVITE,
   );
 const sign = (text) =>
   createHmac("sha256", process.env.PREVIEW_SECRET).update(text).digest("hex");
@@ -135,6 +136,20 @@ export default async function handler(req, res) {
     return send(200, { ok: true });
   }
   if (!logged) return send(401, { error: "Enter your invite code." });
+  if (route === "usage" && req.method === "GET") {
+    try {
+      const { status, data } = await getDemoUsage(
+        req.query,
+        [app, admission],
+        process.env.FAL_USAGE_KEY,
+      );
+      return send(status, data);
+    } catch {
+      return send(503, {
+        error: "Could not read posted usage. Try again shortly.",
+      });
+    }
+  }
   const attempt = input.attemptId;
   const ticket = read(cookies.wp_ticket);
   const owner =

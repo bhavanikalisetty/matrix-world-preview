@@ -37,6 +37,10 @@ Leave **Force TURN relay** off for normal play. ICE can select a direct route or
 
 The diagnostic marker uses 24 horizontal cells of eight pixels each. Its fields run from most significant bit to least significant bit. Four sync bits identify the marker, four bits identify the generation modulo 16, and sixteen bits carry the input sequence. The runner writes the 192 × 12 strip in place after the existing GPU-to-CPU frame transfer. This takes 24 NumPy slice writes per generated frame and allocates no model tensors. At entry and after a restart, the browser reads one 192-pixel RGBA row per visible presentation until the generation matches. For a control, it reads until it sees the matching input sequence or a later sampled control. Between inputs it counts presented frames without reading pixels. The browser retains up to 256 pending control timestamps. Diagnostic events also report preparation time, sampled chunk timings and current CUDA tensor allocation.
 
+**Estimated GPU cost** updates while the demo holds a ready GPU. It multiplies the browser’s time from confirmed readiness through the end of the visit by the measured H100 rate. It includes connection setup and play. Cold setup, CPU and idle time after exit are outside this estimate.
+
+**Demo serving cost** shows posted usage across both demo services. After you unlock the demo, move the slider to see the last 1 to 30 minutes. The default is five. The window follows the clock during play and stays fixed at exit. Choose **Through now** to include the idle time that follows exit. Refresh usage to pick up charges posted later.
+
 **Cost per playable minute** uses the same [metered benchmark](https://fal-serverless-wma-recs.vercel.app/appendix/serving-cost/) as the deck. Expand **Cost breakdown** to see GPU and admission CPU charges. The benchmark covers 20 visits on a warm GPU. The browser cannot attribute shared idle time or read charges for the current visit.
 
 ## Reproduce a benchmark

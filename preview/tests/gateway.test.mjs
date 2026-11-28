@@ -6,6 +6,7 @@ import handler from "../api/gateway.mjs";
 test("the gateway authenticates the viewer, prepares the runner, and gates signaling", async () => {
   Object.assign(process.env, {
     FAL_KEY: "test-key",
+    FAL_USAGE_KEY: "test-usage",
     PREVIEW_INVITE: "test-invite",
     PREVIEW_SECRET: "test-signing-key",
   });
@@ -18,6 +19,34 @@ test("the gateway authenticates the viewer, prepares the runner, and gates signa
     upstreamSignals = 0;
   global.fetch = async (url, options) => {
     const body = options.body ? JSON.parse(options.body) : {};
+    if (url.startsWith("https://api.fal.ai/v1/serverless/usage?")) {
+      assert.equal(options.headers.Authorization, "Key test-usage");
+      const params = new URL(url).searchParams;
+      assert.equal(
+        params.get("app"),
+        "matrix-world-preview,world-preview-admission",
+      );
+      assert.equal(params.get("bound_to_timeframe"), "false");
+      assert.equal(
+        Date.parse(params.get("end")) - Date.parse(params.get("start")),
+        300000,
+      );
+      const row = (app, quantity, cost_total) => ({
+        app,
+        quantity,
+        cost_total,
+        currency: "USD",
+        unit: "second",
+      });
+      return Response.json({
+        summary: [
+          row("matrix-world-preview", 120, 0.15),
+          row("matrix-world-preview", 12, 0.015),
+          row("world-preview-admission", 60, 0.0018),
+          row("other", 500, 12),
+        ],
+      });
+    }
     assert.equal(options.headers.Authorization, "Key test-key");
     if (url.includes("world-preview-admission")) {
       if (body.op === "enter" && !job)
@@ -82,8 +111,14 @@ test("the gateway authenticates the viewer, prepares the runner, and gates signa
       (await call("admit", "POST", { attemptId: "attempt-123" })).statusCode,
       401,
     );
+    assert.equal((await call("usage", "GET")).statusCode, 401);
     await call("login", "POST", { code: "test-invite" });
     assert.equal((await call("config", "GET")).value.requiresInvite, false);
+    const usage = await call("usage", "GET");
+    assert.equal(usage.statusCode, 200);
+    assert.deepEqual(usage.value.admission, { seconds: 60, usd: 0.0018 });
+    assert.equal(usage.value.gpu.seconds, 132);
+    assert.ok(Math.abs(usage.value.gpu.usd - 0.165) < 1e-12);
     assert.equal(
       (
         await call(

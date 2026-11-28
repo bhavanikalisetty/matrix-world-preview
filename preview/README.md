@@ -29,6 +29,8 @@ Create a Vercel project with `preview` as its root. The checked-in Vercel config
 | `PREVIEW_INVITE` | A random invite code. Give it to the people testing the live GPU. |
 | `PREVIEW_SECRET` | A separate random signing secret, at least 32 random bytes. |
 
+The optional serving-cost panel reads fal’s Serverless Usage API through the invite-protected gateway. Set the server-only `FAL_USAGE_KEY` with `billing:usage:read`. The gateway fixes the filter to the GPU and admission apps and returns only their metered seconds and USD totals for the chosen window. Usage queries do not wake either service.
+
 The public page works without an invite. An invite unlocks signaling for this app only. The gateway stores admission in signed HttpOnly cookies, uses an exact allowlist for fal URLs and keeps the fal key on the server. It submits one short GPU readiness job and polls it before WebRTC negotiation. Each short poll survives independent proxy and hosting time limits. Cancelling an attempt releases its seat and asks the queue to cancel pending work. fal may finish setup already in progress. The idle timer then reclaims the runner.
 
 Personal images stay in the browser until Enter. The browser normalizes and re-encodes one JPEG, then sends it over the encrypted WebRTC control channel. The runner accepts only 640 × 352 JPEGs up to 36 KiB. The application does not store customer images or reuse their conditioning across sessions. fal's account-level retention settings apply independently.

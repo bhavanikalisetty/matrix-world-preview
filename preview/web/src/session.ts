@@ -56,6 +56,8 @@ export type Snapshot = {
   hasPlayed: boolean;
   inspecting: boolean;
   start: number;
+  gpuReadyAt: number | null;
+  endedAt: number | null;
   skippedCallbacks: number;
 };
 function getLastVisit(): string | null {
@@ -91,6 +93,8 @@ function initial(): Snapshot {
     hasPlayed: false,
     inspecting: false,
     start: 0,
+    gpuReadyAt: null,
+    endedAt: null,
     skippedCallbacks: 0,
   };
 }
@@ -311,6 +315,7 @@ export class WorldSession {
       this.log("Starting WMA connection");
       this.update({
         phase: "opening",
+        gpuReadyAt: performance.now(),
         message: "Opening the connection to the runner…",
       });
       // Keep the ticket alive through negotiation and playback. The initial poll never allocates another GPU.
@@ -738,6 +743,7 @@ export class WorldSession {
     clearTimeout(a.stageTimer);
     this.update({
       phase: "closing",
+      endedAt: performance.now(),
       configured: false,
       inspecting: false,
       message: "Releasing the session…",

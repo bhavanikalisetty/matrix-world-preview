@@ -1,5 +1,8 @@
 import usage from "../../../review/public/benchmarks/cohort-cost.json";
 
+export const benchmarkGpuRate =
+  usage.items["matrix-world-preview"][0].net_unit_price;
+
 const resources = [
   { label: "H100 GPU", item: usage.items["matrix-world-preview"][0] },
   {
