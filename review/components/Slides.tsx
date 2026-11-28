@@ -5,7 +5,7 @@ export const chapters = [
   { id: "cold-start", title: "The proxy timed out during setup" },
   { id: "setup-profile", title: "Where did setup time go?" },
   { id: "playback", title: "SDK live came before playback" },
-  { id: "readiness", title: "Trace the first playable frame" },
+  { id: "readiness", title: "Trace a playable session" },
   { id: "cost", title: "Price the next visitor" },
   { id: "memory", title: "Reuse the stable encoder state" },
   { id: "browser-trial", title: "The first frame in 6.9 seconds" },
@@ -222,9 +222,9 @@ export function Playback() {
 export function Readiness() {
   return (
     <>
-      <Heading title="Trace the first playable frame">
-        Give the SDK, proxy and runner a shared attempt ID. Let a developer see
-        where a visitor waited or left.
+      <Heading title="Trace a playable session">
+        One Moonlit visit returned HTTP 200 after 88 seconds. The runner log
+        did not say why the world ended.
       </Heading>
       <ol className="trace-chain">
         <li>
@@ -245,7 +245,7 @@ export function Readiness() {
         <li>
           <small>Browser</small>
           <strong>Play</strong>
-          <span>Mark the first displayed frame.</span>
+          <span>Record the first frame and the exit reason.</span>
         </li>
       </ol>
       <div className="inline-note">

@@ -31,3 +31,11 @@ The sample stores KV caches on the shared pipeline. Do not simply raise `max_mul
 Start with one session on one runner as the control. For two sessions, interleave two distinct images and conflicting action scripts. Confirm that each result matches its own single-session reference within pre-established tolerance. Reset and disconnect one world while the other continues. Stress peak VRAM including caches, allocator reservation and encoder temporary buffers. Check starvation and responsiveness in both sessions. Compare the result with two independent one-slot runners under identical arrivals. Treat failed admission and OOM as outcomes.
 
 Choose multiplexing only if the worlds remain isolated and cost per playable minute improves at the same agreed action latency, entry reliability and quality. Scale across independent runners for overlapping visitors once verified capacity and demand justify it.
+
+## Qualify a starting image for a live preview
+
+Moonlit lake lost the cabin silhouette while the camera stood still. The drift appeared in raw GPU output on seed 42. Prefill matched eager across 357 RGB frames and the pinned upstream loop across 141. Chrome also recorded irregular presentation gaps. Track image quality and delivery timing separately. [Raw frames](../benchmarks/moonlit-neutral-rgb.jpg) · [Matched browser playbacks](../benchmarks/moonlit-controls.jpg)
+
+For a customer launch, ask the team to choose representative starting images and how long each scene should stay recognizable. For every release, run idle, sustained forward movement, horizontal turns and a short input burst at several fixed seeds. Save frame strips at the same generated frame numbers. Have the team mark the first frame where a landmark breaks or a camera command moves in the wrong direction. Record the share of runs that meet the agreed play duration. Keep a held-out image set for release decisions.
+
+If cadence is the issue, compare pacing profiles at the same GPU, scene, fixed actions and queue capacity. Track foreground p95 frame gap, marked input-to-display p95 and cost per playable minute together. A pacing change can smooth delivery at the expense of input delay. The three Moonlit browser runs test control patterns at a single pacing setting.

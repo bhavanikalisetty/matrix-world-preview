@@ -47,4 +47,4 @@ The browser exposes `window.worldDiagnostics()` for the harness. It returns an i
 
 Matrix-Game generates up to 360 latent frames per world in 120 chunks. The first chunk decodes to nine video frames and the others decode to twelve, for 1,437 video frames total. The world advances while you stand still. Wall time depends on generation and delivery speed. Restart returns to the selected image. The session trace records when the model reaches its last frame.
 
-Walking and turning use held inputs. The browser starts with a level camera. **Allow camera tilt** enables the original up and down controls. If a black band fills the sky, look down or restart. The upstream model can generate black rows during upward movement. [Raw model and browser comparisons](https://world-preview-fieldnotes.vercel.app/evidence.md)
+Walking and turning use held inputs. The browser starts with a level camera. **Look up and down** enables the original up and down controls. If a black band fills the sky, look down or restart. The upstream model can generate black rows during upward movement. [Raw model and browser comparisons](https://world-preview-fieldnotes.vercel.app/evidence.md)

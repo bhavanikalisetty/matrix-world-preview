@@ -1,0 +1,194 @@
+{
+  "scene": "Moonlit lake (12)",
+  "noiseSeed": 42,
+  "gpu": "1 \u00d7 H100",
+  "size": [
+    640,
+    352
+  ],
+  "conditioning": "prefill",
+  "frameMarking": true,
+  "transport": "WMA WebRTC, default ICE",
+  "inputPattern": {
+    "neutral": "20.5s without input",
+    "steady": "hold W for 5.5s then hold right for 1.9s",
+    "rapid": "64 taps alternating movement and horizontal turns, 50ms down and 50ms up each; let the world finish"
+  },
+  "runs": {
+    "neutral": {
+      "controlMessages": 0,
+      "distinctMarkersPresented": 0,
+      "lastObservedWebRtc": {
+        "decoded": 395,
+        "dropped": 0,
+        "lost": 0,
+        "totalFreeze": 0.499,
+        "freezeCount": 2,
+        "jitter": 0.012
+      },
+      "foregroundCompositorPairs": 412,
+      "gapP95Ms": 150.1,
+      "longestGapMs": 300,
+      "recordedPlaySeconds": 19.7,
+      "outcome": "operator ended observation"
+    },
+    "steady": {
+      "controlMessages": 4,
+      "distinctMarkersPresented": 3,
+      "lastObservedWebRtc": {
+        "decoded": 404,
+        "dropped": 0,
+        "lost": 0,
+        "totalFreeze": 0.336,
+        "freezeCount": 1,
+        "jitter": 0.013
+      },
+      "foregroundCompositorPairs": 401,
+      "gapP95Ms": 133.4,
+      "longestGapMs": 333.3,
+      "recordedPlaySeconds": 19.7,
+      "outcome": "operator ended observation"
+    },
+    "rapid": {
+      "controlMessages": 128,
+      "distinctMarkersPresented": 14,
+      "lastObservedWebRtc": {
+        "decoded": 1417,
+        "dropped": 0,
+        "lost": 0,
+        "totalFreeze": 0.287,
+        "freezeCount": 1,
+        "jitter": 0.009
+      },
+      "foregroundCompositorPairs": 1348,
+      "gapP95Ms": 150,
+      "longestGapMs": 283.3,
+      "recordedPlaySeconds": 70.6,
+      "outcome": "model frame limit"
+    }
+  },
+  "releaseSmoke": {
+    "actions": "One reset followed by six W taps. Allowed the second world to reach its limit.",
+    "firstObservedNearEndWarning": {
+      "generated": 1245,
+      "limit": 1437
+    },
+    "browserEnd": "World complete. The model reached its 1,437-frame limit. Enter again to start a new world.",
+    "browserPlaybackAcrossBothWorlds": {
+      "total": 1444,
+      "dropped": 38
+    },
+    "runnerSummary": {
+      "event": "world_session_end",
+      "reason": "frame_limit",
+      "worlds_started": 2,
+      "last_scene": 12,
+      "generated_frames": 1458,
+      "last_world_frames": 1437,
+      "control_messages": 16,
+      "chunks_with_new_input": 2,
+      "timed_chunks": 120,
+      "step_p95_ms": 608.9
+    },
+    "matchedSupportCode": true,
+    "previousVisitSurvivedReload": true
+  },
+  "neutralRawRgb": {
+    "scene": 12,
+    "seed": 42,
+    "motion": "zero on every chunk",
+    "method": "Hash the full 640 \u00d7 352 RGB array for each chunk before any encoder or marker. Compare the optimized path against eager conditioning and the pinned upstream interactive loop.",
+    "result": {
+      "eager": {
+        "comparedFrames": 357,
+        "byteIdenticalFrames": 357,
+        "comparedChunks": 30,
+        "identicalChunks": 30,
+        "sha256ByChunk": [
+          "f8d06214ae9af6c1f14ae47d660ce9f07a2d4a5fc13f5f038aa997759e2736ba",
+          "59641a34ccb1e9ab73d77ae897307c0d57933eadec583de4ae2147b8f8d74ce0",
+          "ba1d4377a6c816bddb47b7fcb2cabaa7ef79ac3516f9fa18c69102378f91c09e",
+          "477efa62642192349bb1ec8414382b4e51d97969cdd526f97abf22c52d521be4",
+          "2ec4b7895e97cc911c4065b4be3498f98f292b1bbd433aa7770ff09bd66f4b98",
+          "a4c587be3fc5b690925b8b0981c38cc9016050b56164df7ca7f6140fcb889075",
+          "506e54846aab92779c9e0f3f59eb423af585c266c722e304ef61820f49f8e65b",
+          "55c4557558f8eea788df2f93ac0dfafb85225a0e5185f2f26b9f854d5c76fcc5",
+          "70ea1977c0f0917a25bddac8aefa980a250915c4ecc231dd74819b325c57edaa",
+          "502f1a03f46f26e324eaa8fba062ce46549b5b9ca4f29ea555215746a3dca0ee",
+          "f3b7b01144cf01ab98fe933949e6418815d38445268c6a516877c0466a9c3347",
+          "50f92d4690f811382a0bfcbdd917e9c0949348456cfdf1a3b64c8d1df12b5aee",
+          "5fcfe36086cea524187ba6b7f9b3c6d9d7cf3a11c9840fe58a6d346c0ca373b6",
+          "373e7c47a8b788123e82414596b8dfa845c17037707f10390ace4562e4243aae",
+          "c8a7ef19abb56d859dd80b81d7f13bc47cc34e8ef798fee2bf3df67d9318646f",
+          "222a493e82e1bd1ad2cd4b3e6fa3168a614f56933782343b29037c70f6762850",
+          "39d721cfc67f007b7374f9d184a92a654f4d14933726300397826e86abadb593",
+          "f544365e8ebc3cba497b539d7da73186d7cd76bfff8f30a3522c3a13a3de68cc",
+          "7d558af33a62515b513421d97bc810ac8eef8c08f2884d3d0241c06c097d5c69",
+          "2a1a786e7cd3658a4de3baae770d70280696a20b53a4079b16cdac4bddf1d6b9",
+          "47dcadb6be44a84db038c1ccd870b3f32fe82a772b50a45e9756a798b520d706",
+          "aa6b92159ca5e6b9128495cf84efd4973fb009a2f98e5a23b855582abf575699",
+          "812b059edc08057bff0a81a2767ca48c0a3e3a514564aed36e24c8db46de8171",
+          "617d5391ac872eddb10e942912a6a43bfbd6901ea6760d4927b99c49e4f058ff",
+          "0ae690af347eef7890498c3c8ac096bd8f4b5bea446ecb1d11cc1847ef93f3cf",
+          "0677b79056bfff7db2a7af85f85799a5c731b059cb7a06b9867b79ec90a1c933",
+          "96aa3a2dce5ce84fd888456fae79be5bd949fba15091be568a885c5ba982bad4",
+          "e01e82158582aea183f0c4709f46363cefdbd29bd7bcd3ae062d9bfec55cc5f9",
+          "373ad5186cc80169de659c61576e8b59edb39d9443021c68bf52174eef047749",
+          "cba4e76062ad80e01988da81d182408db111d4b91e4e72243f0b546c1666527e"
+        ]
+      },
+      "upstream": {
+        "comparedFrames": 141,
+        "byteIdenticalFrames": 141,
+        "comparedChunks": 12,
+        "identicalChunks": 12,
+        "sha256ByChunk": [
+          "f8d06214ae9af6c1f14ae47d660ce9f07a2d4a5fc13f5f038aa997759e2736ba",
+          "59641a34ccb1e9ab73d77ae897307c0d57933eadec583de4ae2147b8f8d74ce0",
+          "ba1d4377a6c816bddb47b7fcb2cabaa7ef79ac3516f9fa18c69102378f91c09e",
+          "477efa62642192349bb1ec8414382b4e51d97969cdd526f97abf22c52d521be4",
+          "2ec4b7895e97cc911c4065b4be3498f98f292b1bbd433aa7770ff09bd66f4b98",
+          "a4c587be3fc5b690925b8b0981c38cc9016050b56164df7ca7f6140fcb889075",
+          "506e54846aab92779c9e0f3f59eb423af585c266c722e304ef61820f49f8e65b",
+          "55c4557558f8eea788df2f93ac0dfafb85225a0e5185f2f26b9f854d5c76fcc5",
+          "70ea1977c0f0917a25bddac8aefa980a250915c4ecc231dd74819b325c57edaa",
+          "502f1a03f46f26e324eaa8fba062ce46549b5b9ca4f29ea555215746a3dca0ee",
+          "f3b7b01144cf01ab98fe933949e6418815d38445268c6a516877c0466a9c3347",
+          "50f92d4690f811382a0bfcbdd917e9c0949348456cfdf1a3b64c8d1df12b5aee"
+        ]
+      },
+      "prefillSha256ByChunk": [
+        "f8d06214ae9af6c1f14ae47d660ce9f07a2d4a5fc13f5f038aa997759e2736ba",
+        "59641a34ccb1e9ab73d77ae897307c0d57933eadec583de4ae2147b8f8d74ce0",
+        "ba1d4377a6c816bddb47b7fcb2cabaa7ef79ac3516f9fa18c69102378f91c09e",
+        "477efa62642192349bb1ec8414382b4e51d97969cdd526f97abf22c52d521be4",
+        "2ec4b7895e97cc911c4065b4be3498f98f292b1bbd433aa7770ff09bd66f4b98",
+        "a4c587be3fc5b690925b8b0981c38cc9016050b56164df7ca7f6140fcb889075",
+        "506e54846aab92779c9e0f3f59eb423af585c266c722e304ef61820f49f8e65b",
+        "55c4557558f8eea788df2f93ac0dfafb85225a0e5185f2f26b9f854d5c76fcc5",
+        "70ea1977c0f0917a25bddac8aefa980a250915c4ecc231dd74819b325c57edaa",
+        "502f1a03f46f26e324eaa8fba062ce46549b5b9ca4f29ea555215746a3dca0ee",
+        "f3b7b01144cf01ab98fe933949e6418815d38445268c6a516877c0466a9c3347",
+        "50f92d4690f811382a0bfcbdd917e9c0949348456cfdf1a3b64c8d1df12b5aee",
+        "5fcfe36086cea524187ba6b7f9b3c6d9d7cf3a11c9840fe58a6d346c0ca373b6",
+        "373e7c47a8b788123e82414596b8dfa845c17037707f10390ace4562e4243aae",
+        "c8a7ef19abb56d859dd80b81d7f13bc47cc34e8ef798fee2bf3df67d9318646f",
+        "222a493e82e1bd1ad2cd4b3e6fa3168a614f56933782343b29037c70f6762850",
+        "39d721cfc67f007b7374f9d184a92a654f4d14933726300397826e86abadb593",
+        "f544365e8ebc3cba497b539d7da73186d7cd76bfff8f30a3522c3a13a3de68cc",
+        "7d558af33a62515b513421d97bc810ac8eef8c08f2884d3d0241c06c097d5c69",
+        "2a1a786e7cd3658a4de3baae770d70280696a20b53a4079b16cdac4bddf1d6b9",
+        "47dcadb6be44a84db038c1ccd870b3f32fe82a772b50a45e9756a798b520d706",
+        "aa6b92159ca5e6b9128495cf84efd4973fb009a2f98e5a23b855582abf575699",
+        "812b059edc08057bff0a81a2767ca48c0a3e3a514564aed36e24c8db46de8171",
+        "617d5391ac872eddb10e942912a6a43bfbd6901ea6760d4927b99c49e4f058ff",
+        "0ae690af347eef7890498c3c8ac096bd8f4b5bea446ecb1d11cc1847ef93f3cf",
+        "0677b79056bfff7db2a7af85f85799a5c731b059cb7a06b9867b79ec90a1c933",
+        "96aa3a2dce5ce84fd888456fae79be5bd949fba15091be568a885c5ba982bad4",
+        "e01e82158582aea183f0c4709f46363cefdbd29bd7bcd3ae062d9bfec55cc5f9",
+        "373ad5186cc80169de659c61576e8b59edb39d9443021c68bf52174eef047749",
+        "cba4e76062ad80e01988da81d182408db111d4b91e4e72243f0b546c1666527e"
+      ]
+    }
+  }
+}

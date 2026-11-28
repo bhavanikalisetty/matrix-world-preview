@@ -37,3 +37,7 @@ This bounded result applies to one upward command from the starting orientation.
 ### Cost of the diagnostic marker
 
 The production marker writes 24 eight-pixel cells across the top 12 rows. On the H100 host CPU, 20,000 calls using a representative twelve-frame planar layout took **20.28 µs median and 20.93 µs p95** per frame. The matched empty Python call took **0.11 µs median and 0.16 µs p95**. The frame strides were `(640, 1, 2703360)` bytes for a 352×640×3 NumPy view. Packed RGB took 16.68 µs median and 17.08 µs p95. The measurement covers the host write only. Browser canvas sampling, transmission and encoding have their own costs. [All tested layouts](pitch-results.json)
+
+### Reproduce the Moonlit lake stationary replay
+
+Set `scene` to 12, `seed` to 42 and `amplitude` to 0. Run 30 chunks in prefill and eager modes, then twelve in upstream mode. Compare each chunk’s SHA-256 and inspect the saved thumbnails at identical frame numbers. In this run the cabin and shoreline degraded in the raw decoded RGB frames. All 357 frames matched eager and the first 141 matched the pinned upstream loop. [Frames 9, 165 and 357](../../review/public/benchmarks/moonlit-neutral-rgb.jpg) · [Hashes and browser observations](../../review/public/benchmarks/moonlit-controls.json)

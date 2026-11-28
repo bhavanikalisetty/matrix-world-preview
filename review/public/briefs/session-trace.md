@@ -1,4 +1,4 @@
-# Join a visitor’s open attempt to the first displayed frame
+# Trace a playable session from Enter to exit
 
 Suggested owners: WMA browser SDK, signaling bridge, Serverless observability. Status: product proposal.
 
@@ -20,3 +20,17 @@ Open the pinned Matrix-Game example on a fresh runner, then twice on a ready run
 - Simulate a missing runner diagnostic. Preserve browser metrics and playable media.
 - An explicit disconnect clears locally owned tracks, inputs, listeners and timers. The next visitor gets the free slot. A late callback cannot resurrect a closed world.
 - Compare activation per 100 unique intended opens and time to diagnose a failed open. Include abandonment. Publish the denominator, sample size and app revisions, and monitor telemetry cost.
+
+## Diagnose a world that ended during play
+
+A visitor tapped rapidly on Moonlit lake and reported a sudden exit. The request returned HTTP 200 after 87.96 seconds. The runner logs had no terminal reason. A fixed-seed replay received the model’s final-frame event after 64 quick taps. The original visit lacked the evidence to make that attribution.
+
+**Ship first.** Add a WMA session outcome to the existing request detail. Give the browser a shareable support code. Link it to the attempt, request and runner under dashboard access controls. Preserve each observer’s account. The runner can report the model reaching its frame limit or a generation error. The browser can report Leave, a transport failure or a final-frame event. If the peer disappears without a reason, keep the cause unknown. Deduplicate summaries on retry. A browser that closes abruptly may never submit its record.
+
+**Fields.** On the producer, count generated frames, sampled chunks with new input, and valid control messages. Attach a model step p95 with its sample count. On the consumer, keep first presentation, foreground frame gaps and browser-reported drops. Add inbound packet loss and freeze duration when the SDK has them. Keep unavailable metrics null. Let support inspect the last generated, handed-off and displayed counts independently. They measure different stages.
+
+**Cost and privacy.** Store one terminal summary per observer and sample detailed timelines on demand. Keep high-cardinality support codes in logs, outside metric labels. Log counts. Exclude images, raw keys, SDP and ICE addresses. Start with opt-in browser reporting and document retention.
+
+**Acceptance.** End a fixed-seed session by reaching the frame cap, clicking Leave, then by interrupting connectivity in three separate trials. Each trial should have a distinguishable client outcome and a matching runner record when cleanup executes. Count unknowns explicitly. Track the share of playable sessions with a known exit cause and the median time support takes to diagnose a reported exit. Monitor event bytes per session and browser frame gaps as instrumentation ships.
+
+The demo implements the support code, separate browser and runner summaries, generated-frame progress and a local last-visit receipt. fal already exposes request and runner logs, analytics, drains and GPU metrics. The product proposal adds the browser’s view to those existing tools. [Demo replay](../benchmarks/moonlit-controls.json) · [Existing Serverless observability](https://fal.ai/learn/serverless/production-serverless-gpu-inference)

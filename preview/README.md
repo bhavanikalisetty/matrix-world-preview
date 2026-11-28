@@ -33,6 +33,14 @@ The public page works without an invite. An invite unlocks signaling for this ap
 
 Personal images stay in the browser until Enter. The browser normalizes and re-encodes one JPEG, then sends it over the encrypted WebRTC control channel. The runner accepts only 640 × 352 JPEGs up to 36 KiB. The application does not store customer images or reuse their conditioning across sessions. fal's account-level retention settings apply independently.
 
+## Diagnose a visitor report
+
+Open **Diagnostics → Export trace** in the affected demo tab. The trace includes the visitor’s browser timing, last generated frame count and a support code once the data channel opens. If they already started another session or reloaded the page, **Previous visit** keeps the last exit reason and support code in that tab.
+
+Open the Serverless app’s Logs page and search for the support code. The `world_session_end` JSON record includes the request ID, reason, per-session and final-world frame counts, number of control messages, number of chunks that sampled a new input and model step p95 in milliseconds. The p95 covers up to 120 recent generation steps, including decode and transfer to host memory. Queueing and WebRTC happen after that interval. Keep the code as a log field, outside aggregate metric labels.
+
+`frame_limit` means the model completed its current world. `generation_error` means the worker raised an exception. `session_closed` means session cleanup stopped generation before the runner identified a more specific cause. Check the browser trace for Leave or a connection event. A process crash may prevent the closing record from being written. Use the request ID and existing runner lifecycle logs in that case. Exported playback counters come from the browser’s video element and can differ from the number the model generated.
+
 ## Bring a private checkpoint
 
 Start with the smallest local inference call your research team trusts, one representative image and one action script. Keep the browser and gateway while changing the Python engine. Declare the real media track types and sizes in the WMA contract.

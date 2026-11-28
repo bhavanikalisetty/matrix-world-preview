@@ -28,11 +28,11 @@ A generated frame and a presented frame are different measurements. The second w
 
 Someone steering cares about when the view changes. Sample an input sequence at the model step and correlate the generated chunk with a frame the browser presents. Then run a fixed-seed turn and a no-turn control to check actual visual motion. A reset acknowledgement alone proves the control channel works.
 
-## Trace the first playable frame · 2 minutes
+## Trace a playable session · 2 minutes
 
 Let one intended open own one opaque ID. Keep first deploy, fresh runner with persisted files and warm reuse as separate conditions. Capture the runner revision, phase transitions and first browser frame. Each component uses its own monotonic clock. An ID joins events without subtracting clocks on different machines.
 
-Expose a short, understandable state and recovery button to the visitor. Give the operator the detailed trace. A known busy slot and unknown capacity wait should look different. A fresh retry after failure gets new signaling and can share the original intent ID. The numerator for activation requires the chosen frame and a verified control. Count each intended open once and include people who left in the denominator.
+Expose a short, understandable state and recovery button to the visitor. Give the operator the detailed trace. If someone says “It ended when I pressed a key,” open the request detail. Our original visit ended with HTTP 200 after 88 seconds. We could establish the reason in a replay. A support code that joins both ends lets the team answer that question on the first visit. A known busy slot and unknown capacity wait should look different. A fresh retry after failure gets new signaling and can share the original intent ID. The numerator for activation requires the chosen frame and a verified control. Count each intended open once and include people who left in the denominator.
 
 ## Price the next visitor · 2 minutes
 
@@ -89,6 +89,6 @@ Ask which team owns the span between “runner ready” and “first playable fr
 
 “First displayed frame” starts when the visitor clicks Enter. “Input to display” starts when the browser sends a control after the world opens. Both end at browser presentation. Trace the first one when a visitor abandons startup. Trace the second when walking or turning feels delayed.
 
-In the demo, hold W or the right arrow. Use **Allow camera tilt** to reproduce the checkpoint’s vertical camera behavior. For a black sky, show the matched raw GPU output before investigating the video connection. The original upstream code reproduced our Pine heath output pixel for pixel across 141 frames. A healthy frame rate can deliver a broken scene.
+In the demo, hold W or the right arrow. Use **Look up and down** to reproduce the checkpoint’s vertical camera behavior. For a black sky, show the matched raw GPU output before investigating the video connection. The original upstream code reproduced our Pine heath output pixel for pixel across 141 frames. A healthy frame rate can deliver a broken scene.
 
 For a question about instrumentation cost, open the frame-marking section of the evidence file. The runner writes the ID after inference. Browser pixel readback costs more. The released browser checks the first frame and looks for pending controls, then stops reading pixels between inputs.

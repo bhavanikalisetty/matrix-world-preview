@@ -80,7 +80,7 @@ try {
     url.searchParams.set("debug", mark ? "1" : "0");
     await page.goto(url.href);
     const invite = page.locator("#invite");
-    await invite.or(enter).first().waitFor();
+    await invite.or(page.locator("#enter:enabled")).first().waitFor();
     if (await invite.isVisible()) {
       if (!process.env.PREVIEW_INVITE)
         throw Error("Set PREVIEW_INVITE privately.");
