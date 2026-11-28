@@ -217,7 +217,6 @@ export default function Presentation() {
           </nav>
           <div className="support-links">
             <a href="/appendix/implementation/">Implementation backlog</a>
-            <a href="/appendix/notes/">Speaker notes</a>
             <a href="/appendix/evidence/">Sources</a>
           </div>
         </div>

@@ -2,7 +2,7 @@
 
 Each recommendation below has a suggested owner, a starting point in the code and an acceptance check. The public example is the reference implementation. Start by checking the current fal SDK and platform behavior against the pinned versions in the evidence. Platform changes belong in their owning repositories.
 
-[Recommendations](https://world-preview-fieldnotes.vercel.app/#decision) · [Public source](https://github.com/bhavanikalisetty/matrix-world-preview) · [Measurements and sources](./evidence.md) · [Presenter notes](./speaker-notes.md)
+[Recommendations](https://world-preview-fieldnotes.vercel.app/#decision) · [Public source](https://github.com/bhavanikalisetty/matrix-world-preview) · [Measurements and sources](./evidence.md)
 
 ## Work in this order
 

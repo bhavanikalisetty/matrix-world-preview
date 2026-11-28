@@ -5,3 +5,5 @@ out/
 .vercel/
 .vercel
 .env*
+
+.presenter/

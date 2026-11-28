@@ -26,11 +26,6 @@ const topics: Record<string, Topic> = {
     file: "agents.md",
     slide: "appendix",
   },
-  notes: {
-    title: "Speaker notes",
-    file: "speaker-notes.md",
-    slide: "appendix",
-  },
   "cold-starts": { title: "Cold starts and recovery", slide: "readiness" },
   "session-trace": {
     title: "Trace a player’s session",

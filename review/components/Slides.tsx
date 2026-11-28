@@ -50,32 +50,60 @@ function Market() {
     <>
       <Title>Where fal can win</Title>
       <p className="lead">
-        For a studio bringing its own checkpoint, the choice comes down to who
-        will run the player’s session.
+        A studio wants players to open a link, press a key and see its model
+        respond.
       </p>
-      <dl className="market-options">
-        <div>
-          <dt>Generate a clip</dt>
-          <dd>Higgsfield offers a catalog of image and video APIs.</dd>
-        </div>
-        <div>
-          <dt>Host model weights</dt>
-          <dd>
-            Modal and Baseten let teams deploy custom inference endpoints.
-          </dd>
-        </div>
-        <div>
-          <dt>Run an interactive world</dt>
-          <dd>
-            Daydream Scope streams model plugins over WebRTC. fal WMA combines
-            managed WebRTC, Serverless and optional Gallery distribution.
-          </dd>
-        </div>
-      </dl>
+      <table className="market-matrix">
+        <caption>
+          What the platform provides <span aria-hidden="true">→</span>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Whose model?</th>
+            <th scope="col">Model API</th>
+            <th scope="col">Live browser session</th>
+            <th scope="col">Recovery and cost per playable minute</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Catalog model</th>
+            <td>
+              Higgsfield
+              <br />
+              fal Model APIs
+            </td>
+            <td>fal Worlds</td>
+            <td className="empty-cell">
+              <span aria-label="No example shown">·</span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Studio’s own model</th>
+            <td>
+              Modal
+              <br />
+              Baseten
+            </td>
+            <td className="map-today">
+              <strong>fal WMA today</strong>
+              <br />
+              Daydream Scope
+            </td>
+            <td className="map-next">
+              <strong>Proposed for fal</strong>
+              <br />
+              Built-in retries and session costs
+            </td>
+          </tr>
+        </tbody>
+      </table>
       <p className="takeaway">
-        <b>I’d judge fal on the player experience.</b> Can players get in and
-        steer? How long do they wait? What does the studio spend per minute of
-        play?
+        I’d compare{" "}
+        <b>
+          how many players get in, how fast the world responds and what each
+          minute of play costs.
+        </b>
       </p>
       <div className="references">
         <LinkOut href="/appendix/market/">
@@ -393,7 +421,7 @@ function Close() {
         and cost limits.
       </p>
       <p className="adoption">
-        Then track whether studios ship their next paid checkpoint on fal.
+        Then track whether studios use fal for their next paid release.
       </p>
       <div className="references">
         <LinkOut href="/appendix/serving-cost/#sim-title">
@@ -440,7 +468,6 @@ export function Appendix({
           <LinkOut href="/appendix/evidence/">
             Test methods and source data
           </LinkOut>
-          <LinkOut href="/appendix/notes/">Speaker notes</LinkOut>
         </section>
       </div>
       <div className="agent-file">
