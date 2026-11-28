@@ -824,6 +824,7 @@ function App() {
                           : "Entry cancelled.",
                       );
                     } else if (config) {
+                      setAllowTilt(false);
                       setElapsed(0);
                       void world.enter(config.appId, scene, options);
                       if (matchMedia("(max-width: 690px)").matches) {

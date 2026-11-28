@@ -161,3 +161,30 @@ Two earlier harness attempts timed out before Enter or GPU admission. The harnes
 ## Experiment spend and shutdown
 
 Across the four assignment apps, the Serverless usage API showed $6.59 in posted charges at 2026-11-28 00:51:25 UTC. This includes the stock baseline, browser studies, horizontal capacity test and loader comparisons. At 2026-11-28 00:51:24 UTC, each app had zero active runners and zero allocated GPUs. Each warm floor remains zero. [Per-app totals and shutdown checks](./benchmarks/usage.json)
+
+## Black frames during upward camera movement
+
+On Pine heath, a visitor held the up arrow and saw a black band grow across the sky. We repeated the input with noise seed 42 and frame marking off. Chrome’s decoded video turned almost entirely black. Its last WebRTC report counted 864 decoded frames, zero dropped frames and zero lost packets. In that run, looking down brought the scene back. [Browser observations](./benchmarks/camera-browser.json)
+
+The artifact also appeared in RGB pixels before the encoder. Held upward pitch made all 352 rows qualify as dark on Pine heath and Autumn road. Matched neutral runs gave zero dark rows. On each scene, the original eager conditioning and the optimized prefill produced identical RGB bytes across 357 frames. On Pine heath the pinned upstream inference loop matched all 141 frames tested. The model authors also document black screens during upward camera movement. [Raw frame study](https://github.com/bhavanikalisetty/matrix-world-preview/blob/main/preview/experiments/PITCH.md) · [Matrix-Game release notes](https://github.com/SkyworkAI/Matrix-Game/blob/c7a88bfc039cd97695082484986e95b962390676/Matrix-Game-2/README.md#tips)
+
+The demo starts with a level camera. WASD moves through the scene and the left and right arrows turn. Visitors can enable **Allow camera tilt** for the original vertical controls. In a live regression check, holding Up for six seconds in level mode sent zero upward commands. With tilt enabled, five seconds of holding Up made the sampled picture 100% dark. Restart restored the initial scene with 1.4% dark pixels. A single smaller upward command (+0.060 for one chunk) moved tracked features by 13–16 pixels in 320 × 176 thumbnails across six matched scene/seed pairs. None of those six runs developed a qualifying dark row in the 141 frames observed. Repeated taps, long sessions, Moonlit lake and personal images still need testing before we can offer a general bounded-tilt mode.
+
+The model keeps generating while the visitor stands still. A world ends after 1,437 generated frames, which corresponds to roughly 92 seconds at the visitor’s observed 15.7 FPS if delivery keeps that pace. The final-frame event in the trace distinguishes that ending from a lost connection.
+
+## Frame marking and input delay
+
+The runner samples controls once per generation chunk. In diagnostic mode it writes a numbered strip into the decoded RGB buffer. The browser recognizes the number when the frame reaches its compositor. This records which frame first carried a control. A matched visual replay tests whether the scene actually moved.
+
+On an H100 runner’s host CPU, the production stamp took 0.0203 ms median and 0.0209 ms p95 with the usual twelve-frame planar layout. The matched empty call took 0.00011 ms median across 20,000 samples. Stamping touches 2,304 pixels per generated frame. It adds no model pass or CUDA tensor. A full 1,437-frame world would use about 29 ms of host CPU time for stamping at that median. [Timing by memory layout](https://github.com/bhavanikalisetty/matrix-world-preview/blob/main/preview/experiments/pitch-results.json)
+
+We timed the canvas draw and pixel read in a live Chrome session on an Apple M3 Max. Each revision ran four warm pairs with the checkbox off and on. The browser used Pine heath, a fixed noise seed and one right turn with a key release during a twelve-second playback window.
+
+| With input measurement on | Read every frame | Read on demand |
+| --- | ---: | ---: |
+| Median pixel reads per visit | 201 | 35 |
+| Median time in browser pixel reads per visit | 490.0 ms | 85.3 ms |
+| Median time per pixel read | 2.6 ms | 2.5 ms |
+| p95 time per pixel read | 3.6 ms | 3.6 ms |
+
+The released browser checks the first frame of the world and checks again while an input is pending. It stops reading pixels once it finds the frame. All four marked visits measured a steering response. The on-demand revision delivered 17.00 FPS with measurement on and 16.93 FPS with it off at the median. These eight warm visits cover one browser, machine and action pattern. Frequent direction changes keep the reader active longer. Median read count fell 83% for this input pattern. [Per-visit results](./benchmarks/input-marker.json) · [Repeat the test](https://github.com/bhavanikalisetty/matrix-world-preview/blob/main/preview/tests/BROWSER-BENCH.md#measure-the-cost-of-frame-ids)

@@ -41,3 +41,13 @@ The browser holds the right-arrow key one second after playback starts, then rel
 Review the first-frame luminance correlation and mean absolute difference alongside the actual pictures. These low-resolution measurements can flag an unexpected scene. A universal threshold would overstate what the metric establishes. `--control-check` adds two visits with the same input and noise seed. One remains still, the other turns. The harness compares thumbnails at matching media times and reports the turn's decoded input sequence. Network timing can shift when the GPU samples a key. A deterministic test at the model's chunk boundary and visual review establish whether the world followed the intended turn.
 
 The proposed entry threshold is a 20% lower median first-frame time across ten complete warm pairs. Review the paired values, first-attempt success, cadence, freezes and the matched cost window. GPU encoder time and client entry time measure different work. A small lab study does not establish a production tail-latency target.
+
+## Measure the cost of frame IDs
+
+Use the same private preview URL and invite as the browser benchmark. Install Playwright using the instructions above. Run the following against each browser revision you want to compare.
+
+```sh
+node preview/tests/marker-overhead.mjs --channel chrome --out marker-overhead.json
+```
+
+The script opens Pine heath with noise seed 42. It excludes one warm-up visit, then alternates four pairs of visits with measurement off and on. Each visit observes about twelve seconds of playback, including a 1.5-second right turn. The script times the app’s existing canvas draw and read operations, counts displayed frames and records the latest marked input. Close other tabs running the preview during the test. Use the per-visit frame rate and number of reads when comparing revisions. A single read is a synchronous browser operation and its cost varies with the device, browser and video decoder.

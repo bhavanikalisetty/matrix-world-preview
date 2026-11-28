@@ -84,3 +84,11 @@ Start with one failed open in the SDK and runner traces, then turn it into the s
 Ask which team owns the span between “runner ready” and “first playable frame.” Ask what two signals they already emit that could deliver the first version. For a pilot, agree on a private checkpoint, representative images and actions, target markets, invite pattern, cost ceiling and what a successful turn looks like. The next commercial signal is how quickly the same team deploys a second checkpoint.
 
 [Run conditions and sources](evidence.md)
+
+## If someone asks about steering or black frames
+
+“First displayed frame” starts when the visitor clicks Enter. “Input to display” starts when the browser sends a control after the world opens. Both end at browser presentation. Trace the first one when a visitor abandons startup. Trace the second when walking or turning feels delayed.
+
+In the demo, hold W or the right arrow. Use **Allow camera tilt** to reproduce the checkpoint’s vertical camera behavior. For a black sky, show the matched raw GPU output before investigating the video connection. The original upstream code reproduced our Pine heath output pixel for pixel across 141 frames. A healthy frame rate can deliver a broken scene.
+
+For a question about instrumentation cost, open the frame-marking section of the evidence file. The runner writes the ID after inference. Browser pixel readback costs more. The released browser checks the first frame and looks for pending controls, then stops reading pixels between inputs.

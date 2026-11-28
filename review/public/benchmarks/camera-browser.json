@@ -96,5 +96,31 @@
     "jitter": 0.01,
     "width": 640,
     "height": 352
+  },
+  "newBrowserCheck": {
+    "browserRevision": "dc5bf6f",
+    "inputMarker": true,
+    "condition": "Seed 42, Pine heath. Held ArrowUp for six seconds with level camera, then nine seconds with camera tilt allowed. Restarted the world on the same connection.",
+    "metric": "Percent of 160 \u00d7 85 sampled pixels with each RGB channel <= 16, excluding the 12-pixel-high top strip containing the marker.",
+    "levelDarkPixelPct": [
+      1.01,
+      1.41,
+      1.66,
+      2.88,
+      2.29,
+      4.84
+    ],
+    "freeDarkPixelPct": [
+      5.73,
+      20.72,
+      63.34,
+      98.54,
+      100,
+      100,
+      100,
+      100,
+      99.38
+    ],
+    "afterRestartPct": 1.4
   }
 }
