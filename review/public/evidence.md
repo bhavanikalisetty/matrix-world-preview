@@ -58,7 +58,7 @@ These seed timings measure the VAE path. The shared CLIP image encode, first gen
 
 ## Earlier warm browser trial with progressive conditioning
 
-The browser harness made ten pairs of warm starts, alternating modes and keeping input, noise seed and the session protocol paired. The study used unique photo starts rather than the cached default scene. Each of the 20 visits reached a generated frame with the expected generation marker and a sampled input marker during play. Markers establish that the generated frame corresponds to a specific input sequence. Visual motion and production user satisfaction require their own checks.
+The browser harness made ten pairs of warm starts, alternating modes and keeping input, noise seed and the session protocol paired. Each pair used an uploaded crop from one of the three demo photos. Each of the 20 visits reached a generated frame with the expected generation marker and a sampled input marker during play. Markers establish that the generated frame corresponds to a specific input sequence. Visual motion and production user satisfaction require their own checks.
 
 | Median per mode | Eager | Progressive |
 |---|---:|---:|
@@ -70,7 +70,7 @@ The median entry time fell 57.6%. The corresponding input marker reached the dis
 
 ## Release default with prefill
 
-Ten new matched pairs on a ready H100, one active visit at a time. Both arms used the configured default queue lead, default ICE, the same photo and noise seed within each pair, a headless Chromium client and a 12-second observation window. All 20 opens reached their correct marked frames and verified the sampled control. Timing starts at Enter and includes readiness, signaling, inference and presentation.
+I made ten crops from the three demo photos and uploaded each crop twice on one warm H100, one visit at a time. Both arms used the configured default queue lead, default ICE, the same photo and noise seed within each pair, a headless Chromium client and a 12-second observation window. All 20 opens reached their correct marked frames and verified the sampled control. Timing starts at Enter and includes readiness, signaling, inference and presentation.
 
 | Median per arm | Eager | Prefill |
 |---|---:|---:|
@@ -118,7 +118,7 @@ In a controlled browser test of the preview admission service, removing a fixed 
 
 - [fal WMA](https://fal.ai/wma) and [WMA browser SDK](https://fal.ai/docs/documentation/development/wma-browser).
 - [Serverless app analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics), [Serverless usage API](https://fal.ai/docs/platform-apis/v1/serverless/usage), [billing](https://fal.ai/docs/documentation/serverless/pricing) and [scaling](https://fal.ai/docs/documentation/deployment/scale-your-application).
-- [World model deployment tutorial](https://fal.ai/docs/examples/video-generation/deploy-realtime-world-model) and [pinned fal example](https://github.com/fal-ai-community/fal-demos/blob/ce5c9b0/fal_demos/video/wma/matrix_game.py).
+- [World model deployment tutorial](https://fal.ai/docs/examples/video-generation/deploy-realtime-world-model) and [pinned fal example](https://github.com/fal-ai-community/fal-demos/blob/ce5c9b07cff5d5753e33cbb1ccd2e6561b8c3514/fal_demos/video/wma/matrix_game.py).
 - [Conditioning slice (Python, line 75)](https://raw.githubusercontent.com/SkyworkAI/Matrix-Game/c7a88bfc039cd97695082484986e95b962390676/Matrix-Game-2/pipeline/causal_inference.py) and [causal VAE (Python, line 533)](https://raw.githubusercontent.com/SkyworkAI/Matrix-Game/c7a88bfc039cd97695082484986e95b962390676/Matrix-Game-2/wan/vae/wanx_vae_src/vae.py).
 - The fal wordmark comes from the official WMA page. The presentation uses Geist and Geist Pixel Square under the SIL Open Font License. Local license copies ship in assets/.
 
@@ -176,7 +176,7 @@ The model keeps generating while the visitor stands still. A world ends after 1,
 
 The runner samples controls once per generation chunk. In diagnostic mode it writes a numbered strip into the decoded RGB buffer. The browser recognizes the number when the frame reaches its compositor. This records which frame first carried a control. A matched visual replay tests whether the scene actually moved.
 
-On an H100 runner’s host CPU, the production stamp took 0.0203 ms median and 0.0209 ms p95 with the usual twelve-frame planar layout. The matched empty call took 0.00011 ms median across 20,000 samples. Stamping touches 2,304 pixels per generated frame. It adds no model pass or CUDA tensor. A full 1,437-frame world would use about 29 ms of host CPU time for stamping at that median. [Timing by memory layout](https://github.com/bhavanikalisetty/matrix-world-preview/blob/main/preview/experiments/pitch-results.json)
+On an H100 runner’s host CPU, the production stamp took 0.0203 ms median and 0.0209 ms p95 with the usual twelve-frame planar layout. The matched empty call took 0.00011 ms median across 20,000 samples. Stamping touches 2,304 pixels per generated frame. It adds no model pass or CUDA tensor. A full 1,437-frame world would use about 29 ms of host CPU time for stamping at that median. [Timing by memory layout](https://github.com/bhavanikalisetty/matrix-world-preview/blob/dc5bf6f3e03157d57b29e3d621af41eab01633ce/preview/experiments/pitch-results.json)
 
 We timed the canvas draw and pixel read in a live Chrome session on an Apple M3 Max. Each revision ran four warm pairs with the checkbox off and on. The browser used Pine heath, a fixed noise seed and one right turn with a key release during a twelve-second playback window.
 

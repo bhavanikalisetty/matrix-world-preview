@@ -227,10 +227,10 @@ function Proof() {
         </aside>
       </div>
       <p className="takeaway">
-        The first generated frame arrived sooner for all ten images.
+        Prefill was faster on all ten crops from the three starting photos.
       </p>
       <div className="references">
-        <span>20 warm visits · 10 image pairs</span>
+        <span>20 warm visits on one H100</span>
         <LinkOut href="/appendix/warm-starts/">Paired results</LinkOut>
         <LinkOut href="/appendix/model-benchmark/">Release checks</LinkOut>
       </div>
@@ -382,9 +382,8 @@ function Close() {
           <h3>What model teams bring</h3>
           <p>Their world model</p>
           <div>
-            WMA already runs it on fal and connects it to an app or a robot.
-            Teams choose which inputs and model responses to save for testing
-            and training.
+            WMA connects a world model to an app or a robot. In this demo,
+            one H100 served one visitor at a time.
           </div>
         </section>
         <section>
@@ -392,13 +391,13 @@ function Close() {
           <p>Serving and training</p>
           <div>
             Generate a demo, scale inference and handle retries and fallbacks.
-            Track latency and cost. Replay those inputs to test the next model.
-            Use the same scenarios for RL training on fal Compute.
+            Show latency and cost. Let teams choose which inputs to replay
+            as evals or use for RL training on fal Compute.
           </div>
         </section>
       </div>
       <div className="references">
-        <LinkOut href="/appendix/implementation/">Implementation plan</LinkOut>
+        <LinkOut href="/appendix/implementation/">How to test launch time and scale</LinkOut>
       </div>
     </>
   );

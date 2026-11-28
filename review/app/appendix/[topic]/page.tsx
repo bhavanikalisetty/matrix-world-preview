@@ -42,16 +42,16 @@ function WarmRuns() {
   return (
     <>
       <p>
-        I tested ten images twice on the same warm H100. Each pair used the same
-        image and noise seed. I alternated which adapter ran first and timed the
-        first generated frame in Chrome.
+        I made ten crops from three photos. I uploaded each crop twice on the
+        same warm H100, once per adapter, using the same noise seed. I
+        alternated which adapter ran first and timed the first frame in Chrome.
       </p>
       <div className="scroll-table">
         <table>
           <caption>Seconds from Enter to the first displayed frame</caption>
           <thead>
             <tr>
-              <th>Image</th>
+              <th>Crop</th>
               <th>Original</th>
               <th>Prefill</th>
               <th>Seconds saved</th>

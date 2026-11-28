@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.vercel
+.env*
+*.tsbuildinfo
+**/.presenter/**
+**/speaker-notes.*
+**/reviewer-notes.*
+**/presenter-notes.*

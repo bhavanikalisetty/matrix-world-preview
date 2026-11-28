@@ -18,7 +18,7 @@
   --line: #cfd4c8;
   --green: #c6f66b;
   --wash: #edf4df;
-  --lavender: #ded7ff;
+  --forest: #38591b;
   --pixel: "Geist Pixel", ui-monospace, monospace;
   font:
     400 16px/1.4 Geist,
@@ -66,7 +66,7 @@ a:hover {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #5c31a0;
+  outline: 3px solid var(--forest);
   outline-offset: 4px;
 }
 button:disabled {
@@ -504,13 +504,13 @@ h3 {
   padding: 21px 0 0;
 }
 .diagnosis > div:nth-child(2) {
-  border-color: #715aca;
+  border-color: var(--forest);
 }
 .diagnosis .numeral {
   margin: 18px 0 12px;
 }
 .diagnosis > div:nth-child(2) .numeral {
-  color: #6247b2;
+  color: var(--forest);
 }
 .diagnosis p:not(.label) {
   max-width: 39ch;
@@ -551,7 +551,7 @@ h3 {
   font-size: clamp(22px, 1.95vw, 32px);
 }
 .policy .better {
-  color: #38591b;
+  color: var(--forest);
   background: var(--wash);
 }
 .policy p:not(.label) {
@@ -1063,13 +1063,13 @@ dialog nav a span {
   border: 1px solid #869d68;
 }
 .wma-target {
-  background: #f2eefb;
-  border: 1.5px dashed #735f9c;
+  background: var(--green);
+  border: 1.5px dashed var(--forest);
 }
 .wma-move i {
   min-width: 8px;
   flex: 1;
-  border-top: 1.5px dashed #735f9c;
+  border-top: 1.5px dashed var(--forest);
 }
 @media (max-width: 700px) {
   .map-quarter {
