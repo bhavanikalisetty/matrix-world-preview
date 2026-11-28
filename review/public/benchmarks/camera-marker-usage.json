@@ -1,0 +1,38 @@
+{
+  "observedAt": "2026-11-28T01:21:49.575805+00:00",
+  "postedSubtotalUsd": 9.00105327,
+  "appsUsd": {
+    "matrix-world-preview": 6.03017444,
+    "world-preview-admission": 0.10535603,
+    "world-preview-a100-test": 1.23402599,
+    "matrix-vision-loader-study": 0.71532284,
+    "matrix-pitch-study": 0.91617397
+  },
+  "shutdown": {
+    "verifiedAt": "2026-11-28T01:21:48.877959+00:00",
+    "accountGpuCount": 0,
+    "accountRunnerCount": 0,
+    "assignmentApps": {
+      "matrix-world-preview": {
+        "activeRunners": 0,
+        "presentInGpuMetrics": true
+      },
+      "world-preview-admission": {
+        "activeRunners": 0,
+        "presentInGpuMetrics": true
+      },
+      "world-preview-a100-test": {
+        "activeRunners": 0,
+        "presentInGpuMetrics": false
+      },
+      "matrix-vision-loader-study": {
+        "activeRunners": 0,
+        "presentInGpuMetrics": false
+      },
+      "matrix-pitch-study": {
+        "activeRunners": 0,
+        "presentInGpuMetrics": true
+      }
+    }
+  }
+}
