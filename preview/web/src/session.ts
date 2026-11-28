@@ -36,6 +36,7 @@ type Trace = {
 };
 export type Snapshot = {
   phase: Phase;
+  readinessCheck: "queued" | "running" | "retrying" | null;
   source: "personal image" | "bundled image" | null;
   settings: Options | null;
   message: string;
@@ -55,6 +56,7 @@ export type Snapshot = {
 function initial(): Snapshot {
   return {
     phase: "idle",
+    readinessCheck: null,
     source: null,
     settings: null,
     message: "",
@@ -241,9 +243,15 @@ export class WorldSession {
           if (performance.now() > deadline)
             throw new Error("readiness_timeout");
           try {
-            const ready = await api<{ state: string }>("/api/ready", {
+            const ready = await api<{
+              state: string;
+              check?: "queued" | "running";
+            }>("/api/ready", {
               signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
             });
+            if (!this.is(a)) return;
+            if (ready.check !== this.state.readinessCheck)
+              this.update({ readinessCheck: ready.check ?? null });
             if (missedPolls) {
               this.log(
                 "Readiness check restored",
@@ -266,8 +274,10 @@ export class WorldSession {
               (error instanceof ApiError &&
                 [408, 502, 503, 504].includes(error.status));
             if (!transient) throw error;
-            if (++missedPolls === 1)
+            if (++missedPolls === 1) {
+              this.update({ readinessCheck: "retrying" });
               this.log("Readiness check delayed", "Retrying this visit");
+            }
           }
           await sleep(
             performance.now() - startedPolling > 30_000 ? 4_000 : 2_000,
@@ -313,7 +323,7 @@ export class WorldSession {
             void this.close(
               "ended",
               a.stageTimer
-                ? "World complete. Enter again to start a new one."
+                ? "World complete. The model reached its 1,437-frame limit. Enter again to start a new world."
                 : "Session closed.",
             );
         },
@@ -442,7 +452,7 @@ export class WorldSession {
         if (this.is(a))
           void this.close(
             "ended",
-            "World complete. Enter again to start a new one.",
+            "World complete. The model reached its 1,437-frame limit. Enter again to start a new world.",
           );
       }, 500);
     } else if (data.type === "error") {
@@ -541,14 +551,28 @@ export class WorldSession {
     const a = this.current;
     if (!a || !this.video) return;
     this.update({ blockedPlay: false });
-    if (typeof this.video.requestVideoFrameCallback !== "function") {
-      this.log("Playback started", "Frame callbacks unavailable");
-      this.update({
-        phase: "playing",
-        hasVideo: true,
-        message: "You’re in. Frame timing is unavailable in this browser.",
-      });
-    }
+    this.checkFallbackPlayback();
+  }
+  checkFallbackPlayback() {
+    const video = this.video;
+    if (
+      !this.current ||
+      !video ||
+      typeof video.requestVideoFrameCallback === "function" ||
+      video.paused ||
+      video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+      !this.state.configured ||
+      this.state.hasVideo ||
+      this.current.pendingReset
+    )
+      return;
+    clearTimeout(this.current.dataTimer);
+    this.log("Playback started", "Frame callbacks unavailable");
+    this.update({
+      phase: "playing",
+      hasVideo: true,
+      message: "You’re in. Frame timing is unavailable in this browser.",
+    });
   }
   checkPlaybackClock() {
     const a = this.current;

@@ -13,6 +13,7 @@ test("the gateway authenticates the viewer, prepares the runner, and gates signa
   const jar = new Map();
   let job = "",
     phase = "preparing",
+    queueStatus = "IN_QUEUE",
     submissions = 0,
     upstreamSignals = 0;
   global.fetch = async (url, options) => {
@@ -29,7 +30,7 @@ test("the gateway authenticates the viewer, prepares the runner, and gates signa
       submissions++;
       return Response.json({ request_id: "fixture-00001" });
     }
-    if (url.endsWith("/status")) return Response.json({ status: "COMPLETED" });
+    if (url.endsWith("/status")) return Response.json({ status: queueStatus });
     if (url.endsWith("/requests/fixture-00001"))
       return Response.json({ ready: true });
     if (url === "https://wma.fal.run/session") {
@@ -100,6 +101,16 @@ test("the gateway authenticates the viewer, prepares the runner, and gates signa
     );
     await call("admit", "POST", { attemptId: "attempt-123" });
     assert.equal(submissions, 1);
+    assert.deepEqual((await call("ready", "GET")).value, {
+      state: "preparing",
+      check: "queued",
+    });
+    queueStatus = "IN_PROGRESS";
+    assert.deepEqual((await call("ready", "GET")).value, {
+      state: "preparing",
+      check: "running",
+    });
+    queueStatus = "COMPLETED";
     assert.equal((await call("ready", "GET")).value.state, "ready");
     assert.equal(
       (

@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { WorldSession, api, type Mode } from "./session";
+import { WorldSession, api, type Mode, type Snapshot } from "./session";
 import { scenes, prepareImage, formatElapsed, type Scene } from "./media";
 
 const world = new WorldSession();
@@ -96,6 +96,82 @@ function metricValue(value: number | null, unit: "time" | "rate") {
   if (value === null) return "—";
   return unit === "rate" ? value.toFixed(1) + " FPS" : formatElapsed(value);
 }
+const entrySteps = [
+  "Session slot",
+  "GPU setup",
+  "Video connection",
+  "First frame",
+];
+const entryStage = {
+  admission: 0,
+  preparing: 1,
+  opening: 2,
+  connecting: 2,
+  rendering: 3,
+} as const;
+function Startup({
+  snapshot,
+  elapsed,
+}: {
+  snapshot: Snapshot;
+  elapsed: number;
+}) {
+  const phase = snapshot.phase;
+  if (!(phase in entryStage)) return null;
+  const step = entryStage[phase as keyof typeof entryStage];
+  const restarting = snapshot.first !== null;
+  const titles = [
+    "Reserving your session",
+    "Preparing the GPU",
+    "Connecting the stream",
+    restarting ? "Restarting your world" : "Rendering your first frame",
+  ];
+  const detail = [
+    "Checking for an available session.",
+    snapshot.readinessCheck === "retrying"
+      ? "Rechecking the runner. Your session is still reserved."
+      : snapshot.readinessCheck === "running"
+        ? "The runner is answering its readiness check."
+        : snapshot.readinessCheck === "queued"
+          ? "The readiness check is queued. A cold GPU can take several minutes to start."
+          : "A cold GPU can take several minutes to start.",
+    "Opening the WebRTC connection for video and controls.",
+    "Waiting for the model’s next frame to reach your screen.",
+  ][step];
+  return (
+    <>
+      <div className="startup-heading" role="status" aria-atomic="true">
+        <h2 id="setup-title">{titles[step]}</h2>
+        <p>
+          {snapshot.blockedPlay
+            ? "Press Play video to start playback."
+            : detail}
+        </p>
+      </div>
+      <ol className="entry-steps" aria-label="Session startup">
+        {entrySteps.map((name, i) => (
+          <li
+            key={name}
+            data-state={i < step ? "done" : i === step ? "current" : "waiting"}
+            aria-current={i === step ? "step" : undefined}
+          >
+            <i aria-hidden="true">{i < step ? "✓" : ""}</i>
+            <span>{name}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="entry-clock">
+        <span>Time since Enter</span>
+        <time aria-live="off" dateTime={`PT${elapsed}S`}>
+          {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+        </time>
+      </div>
+      <p className="entry-hint">
+        You can steer once the first frame appears.
+      </p>
+    </>
+  );
+}
 function App() {
   const snap = useSyncExternalStore(world.subscribe, world.getSnapshot);
   const [config, setConfig] = useState<Config | null>(null),
@@ -125,7 +201,8 @@ function App() {
   const serial = useRef(0),
     active = !["idle", "ended", "failed"].includes(snap.phase),
     busy = active || loadingImage;
-  const canMove = snap.phase === "playing" && snap.configured;
+  const canMove = snap.phase === "playing" && snap.hasVideo && snap.configured;
+  const starting = snap.phase in entryStage;
   const editable = !active && !loadingImage;
   const options = {
     debug,
@@ -140,7 +217,7 @@ function App() {
   };
 
   async function expandViewport() {
-    const surface = stage.current?.closest<HTMLElement>(".viewport-column");
+    const surface = stage.current?.closest<HTMLElement>(".workspace");
     if (!surface) return;
     if (document.fullscreenElement) {
       await document.exitFullscreen().catch(() => {});
@@ -420,22 +497,33 @@ function App() {
               <span>Step into</span> <span>an image</span>
             </h1>
           </div>
-          <div className={"connection " + snap.phase} role="status">
-            <span className="status-dot" />
-            <span>{statuses[snap.phase]}</span>
-          </div>
+          {!active && (
+            <div className={"connection " + snap.phase} role="status">
+              <span className="status-dot" />
+              <span>{statuses[snap.phase]}</span>
+            </div>
+          )}
         </div>
-        <div className="workspace">
-          <section
-            className={"viewport-column " + (expanded ? "expanded" : "")}
-            aria-label="World viewport"
-          >
+        <div
+          className={[
+            "workspace",
+            expanded && "expanded",
+            active && "in-session",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <section className="viewport-column" aria-label="World viewport">
             <div
               className="stage"
               id="stage"
               ref={stage}
               tabIndex={0}
-              aria-label="World viewport. Use W A S D to move and arrow keys to look."
+              aria-label={
+                canMove
+                  ? "World viewport. Use WASD to move and arrow keys to look."
+                  : "World viewport"
+              }
             >
               <img
                 className="poster"
@@ -452,6 +540,7 @@ function App() {
                 playsInline
                 autoPlay
                 onPlaying={() => world.playbackStarted()}
+                onTimeUpdate={() => world.checkFallbackPlayback()}
                 aria-label="Live generated world"
               />
               <div className="stage-tags">
@@ -514,142 +603,169 @@ function App() {
                 <b className="stage-name">{scene.name}</b>
                 <span className="stage-format">640 × 352 · WebRTC</span>
               </div>
-              <button
-                className="text-button"
-                type="button"
-                disabled={!canMove}
-                onClick={() => {
-                  clearKeys();
-                  world.reset();
-                }}
-              >
-                <Icon name="restart" />
-                Restart world
-              </button>
-            </div>
-            <div className="controls">
-              {controls.map((group) => (
-                <div key={group.name} className="control-block">
-                  <span>{group.name}</span>
-                  <div
-                    className="key-grid"
-                    role="group"
-                    aria-label={group.name + " controls"}
-                  >
-                    {group.keys.map(([key, action, label], i) => (
-                      <button
-                        type="button"
-                        key={action}
-                        disabled={!canMove}
-                        className={
-                          "key " +
-                          (i === 0 ? "north " : "") +
-                          (held.includes(action) ? "held" : "")
-                        }
-                        aria-label={label}
-                        onPointerDown={(e) => {
-                          e.preventDefault();
-                          e.currentTarget.setPointerCapture(e.pointerId);
-                          setKey("p" + e.pointerId, action);
-                        }}
-                        onPointerUp={(e) => setKey("p" + e.pointerId)}
-                        onPointerCancel={(e) => setKey("p" + e.pointerId)}
-                        onLostPointerCapture={(e) => setKey("p" + e.pointerId)}
-                        onKeyDown={(e) => {
-                          if (["Space", "Enter"].includes(e.code)) {
-                            e.preventDefault();
-                            setKey("button" + action, action);
-                          }
-                        }}
-                        onKeyUp={(e) => {
-                          if (["Space", "Enter"].includes(e.code)) {
-                            e.preventDefault();
-                            setKey("button" + action);
-                          }
-                        }}
-                        onBlur={() => setKey("button" + action)}
-                      >
-                        {key}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <p className="control-help">
-                Hold a key or press and hold an on-screen control.
-              </p>
-            </div>
-          </section>
-          <section className="setup" aria-labelledby="setup-title">
-            <h2 id="setup-title">Starting image</h2>
-            <div
-              className="scene-list"
-              role="group"
-              aria-labelledby="setup-title"
-            >
-              {(custom ? [...scenes, custom] : scenes).map((s) => (
+              {canMove && (
                 <button
-                  className="scene"
-                  key={s.scene ?? "personal"}
+                  className="text-button"
                   type="button"
-                  disabled={!editable}
-                  aria-pressed={scene === s}
+                  disabled={!canMove}
                   onClick={() => {
-                    setScene(s);
-                    setFileError("");
+                    clearKeys();
+                    world.reset();
                   }}
                 >
-                  <img src={s.thumbnail ?? s.image} alt="" />
-                  <span>{s.name}</span>
-                  <i />
+                  <Icon name="restart" />
+                  Restart world
                 </button>
-              ))}
+              )}
             </div>
-            <input
-              ref={fileInput}
-              type="file"
-              className="visually-hidden"
-              accept="image/jpeg,image/png,image/webp"
-              tabIndex={-1}
-              aria-label="Upload starting image"
-              onChange={(e) => void choose(e.target.files?.[0])}
-            />
-            <button
-              className={
-                "upload " + (custom && scene === custom ? "selected" : "")
-              }
-              type="button"
-              disabled={!editable}
-              onClick={() => fileInput.current?.click()}
-            >
-              <Icon name="upload" />
-              <b>
-                {loadingImage
-                  ? "Preparing image…"
-                  : custom
-                    ? "Choose another image"
-                    : "Choose your own image"}
-              </b>
-            </button>
-            <p
-              className={"file-note " + (fileError ? "error" : "")}
-              role="status"
-            >
-              {fileError ||
-                (scene.encoded
-                  ? "Your 640 × 352 crop goes to the runner when you enter."
-                  : "JPG, PNG or WebP · Up to 12 MB")}
-            </p>
-            <dl className="session-spec">
-              <div>
-                <dt>Runner</dt>
-                <dd>1 × H100</dd>
-              </div>
-              <div>
-                <dt>Session capacity</dt>
-                <dd>1 visitor</dd>
-              </div>
-            </dl>
+          </section>
+          <section
+            className={"setup" + (starting ? " starting" : "")}
+            aria-labelledby="setup-title"
+          >
+            {starting ? (
+              <Startup snapshot={snap} elapsed={elapsed} />
+            ) : canMove ? (
+              <>
+                <h2 id="setup-title" className="ready-heading" aria-live="polite">
+                  <i aria-hidden="true">✓</i>Ready to play
+                </h2>
+                <div className="controls">
+                  {controls.map((group) => (
+                    <div key={group.name} className="control-block">
+                      <span>{group.name}</span>
+                      <div
+                        className="key-grid"
+                        role="group"
+                        aria-label={group.name + " controls"}
+                      >
+                        {group.keys.map(([key, action, label], i) => (
+                          <button
+                            type="button"
+                            key={action}
+                            className={
+                              "key " +
+                              (i === 0 ? "north " : "") +
+                              (held.includes(action) ? "held" : "")
+                            }
+                            aria-label={label}
+                            onPointerDown={(e) => {
+                              e.preventDefault();
+                              e.currentTarget.setPointerCapture(e.pointerId);
+                              setKey("p" + e.pointerId, action);
+                            }}
+                            onPointerUp={(e) => setKey("p" + e.pointerId)}
+                            onPointerCancel={(e) => setKey("p" + e.pointerId)}
+                            onLostPointerCapture={(e) =>
+                              setKey("p" + e.pointerId)
+                            }
+                            onKeyDown={(e) => {
+                              if (["Space", "Enter"].includes(e.code)) {
+                                e.preventDefault();
+                                setKey("button" + action, action);
+                              }
+                            }}
+                            onKeyUp={(e) => {
+                              if (["Space", "Enter"].includes(e.code)) {
+                                e.preventDefault();
+                                setKey("button" + action);
+                              }
+                            }}
+                            onBlur={() => setKey("button" + action)}
+                          >
+                            {key}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <p className="control-help">
+                    Hold a key or an on-screen button.
+                  </p>
+                </div>
+
+                <p className="world-limit">
+                  Each world generates up to 1,437 frames. Restart to explore
+                  again from this image.
+                </p>
+              </>
+            ) : snap.phase === "closing" ? (
+              <h2 id="setup-title" role="status">
+                Closing your session
+              </h2>
+            ) : (
+              <>
+                <h2 id="setup-title">Starting image</h2>
+                <div
+                  className="scene-list"
+                  role="group"
+                  aria-labelledby="setup-title"
+                >
+                  {(custom ? [...scenes, custom] : scenes).map((s) => (
+                    <button
+                      className="scene"
+                      key={s.scene ?? "personal"}
+                      type="button"
+                      disabled={!editable}
+                      aria-pressed={scene === s}
+                      onClick={() => {
+                        setScene(s);
+                        setFileError("");
+                      }}
+                    >
+                      <img src={s.thumbnail ?? s.image} alt="" />
+                      <span>{s.name}</span>
+                      <i />
+                    </button>
+                  ))}
+                </div>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  className="visually-hidden"
+                  accept="image/jpeg,image/png,image/webp"
+                  tabIndex={-1}
+                  aria-label="Upload starting image"
+                  onChange={(e) => void choose(e.target.files?.[0])}
+                />
+                <button
+                  className={
+                    "upload " + (custom && scene === custom ? "selected" : "")
+                  }
+                  type="button"
+                  disabled={!editable}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <Icon name="upload" />
+                  <b>
+                    {loadingImage
+                      ? "Preparing image…"
+                      : custom
+                        ? "Choose another image"
+                        : "Choose your own image"}
+                  </b>
+                </button>
+                <p
+                  className={"file-note " + (fileError ? "error" : "")}
+                  role="status"
+                >
+                  {fileError ||
+                    (scene.encoded
+                      ? "Your 640 × 352 crop goes to the runner when you enter."
+                      : "JPG, PNG or WebP · Up to 12 MB")}
+                </p>
+                <dl className="session-spec">
+                  <div>
+                    <dt>Runner</dt>
+                    <dd>1 × H100</dd>
+                  </div>
+                  <div>
+                    <dt>Session capacity</dt>
+                    <dd>1 visitor</dd>
+                  </div>
+                </dl>
+              </>
+            )}
             <div className="action-area">
               {config?.requiresInvite ? (
                 <form onSubmit={login} className="login">
@@ -679,10 +795,20 @@ function App() {
                       clearKeys();
                       void world.close(
                         "ended",
-                        canMove ? "You left the world." : "Entry cancelled.",
+                        snap.hasVideo || snap.first !== null
+                          ? "You left the world."
+                          : "Entry cancelled.",
                       );
                     } else if (config) {
+                      setElapsed(0);
                       void world.enter(config.appId, scene, options);
+                      if (matchMedia("(max-width: 690px)").matches) {
+                        requestAnimationFrame(() =>
+                          stage.current
+                            ?.closest(".workspace")
+                            ?.scrollIntoView({ block: "start" }),
+                        );
+                      }
                     }
                   }}
                 >
@@ -698,16 +824,11 @@ function App() {
                   <Icon name={active ? "close" : "enter"} />
                 </button>
               )}
-              <p className="session-note" role="status">
-                {authNote || sessionMessage}{" "}
-                {active && !snap.hasVideo && elapsed > 1 && (
-                  <span className="mono">
-                    {elapsed < 60
-                      ? elapsed + "s"
-                      : formatElapsed(elapsed * 1000)}
-                  </span>
-                )}
-              </p>
+              {!active && (
+                <p className="session-note" role="status">
+                  {authNote || sessionMessage}
+                </p>
+              )}
             </div>
           </section>
         </div>
@@ -721,7 +842,7 @@ function App() {
               [
                 "First displayed frame",
                 metricValue(snap.first, "time"),
-                "From Enter to playback",
+                "Enter → first frame on screen",
               ],
               [
                 "Displayed frame rate",
@@ -736,7 +857,11 @@ function App() {
               [
                 "Input to display",
                 metricValue(snap.latency, "time"),
-                "Latest marked input",
+                snap.latency !== null
+                  ? "Control → frame on screen"
+                  : (snap.settings?.debug ?? debug)
+                    ? "Waiting for a marked input"
+                    : "Enable input marking before entry",
               ],
             ].map(([label, value, note]) => (
               <div key={label}>
@@ -765,7 +890,13 @@ function App() {
                   disabled={active}
                   onChange={(e) => setDebug(e.target.checked)}
                 />
-                Mark input on video
+                <span>
+                  Measure input delay
+                  <small>
+                    Mark generated frames to time a control from keypress to
+                    display.
+                  </small>
+                </span>
               </label>
               <label>
                 <input
@@ -774,10 +905,19 @@ function App() {
                   disabled={active}
                   onChange={(e) => setRelay(e.target.checked)}
                 />
-                Force TURN relay
+                <span>
+                  Force TURN relay
+                  <small>
+                    Test the relay path. Auto mode can use a relay when direct
+                    connections fail.
+                  </small>
+                </span>
               </label>
               <label>
-                Conditioning
+                <span>
+                  Image conditioning
+                  <small>How the model prepares the starting image.</small>
+                </span>
                 <select
                   aria-label="Conditioning"
                   value={mode}
@@ -792,8 +932,7 @@ function App() {
               </label>
             </div>
             <p className="diag-help">
-              Set before entering. Input markers identify the first displayed
-              frame that used a control.
+              Choose diagnostic settings before entering.
             </p>
             <div className="network-row">
               <span>

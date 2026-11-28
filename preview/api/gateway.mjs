@@ -188,6 +188,11 @@ export default async function handler(req, res) {
         if (!response.ok && response.status !== 202)
           throw Error("Preparation status unavailable");
         const status = (await response.json()).status;
+        if (status === "IN_QUEUE" || status === "IN_PROGRESS")
+          return send(200, {
+            state: "preparing",
+            check: status === "IN_QUEUE" ? "queued" : "running",
+          });
         if (status === "COMPLETED") {
           const finished = await upstream(url, "GET");
           if (!finished.ok || !(await finished.json()).ready) {

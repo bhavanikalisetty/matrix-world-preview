@@ -802,34 +802,25 @@ details[open] .toggle {
   overflow: hidden;
   white-space: nowrap;
 }
-.viewport-column::backdrop {
-  background: var(--paper);
+.workspace::backdrop {
+  background: white;
 }
-.viewport-column:is(:fullscreen, .expanded) {
+.workspace:is(:fullscreen, .expanded) {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
   width: 100%;
   height: 100dvh;
   background: var(--paper);
-  border: 0;
-  border-radius: 0;
+  overflow: auto;
+  align-content: center;
+  padding: min(2vw, 1.5rem);
 }
-.viewport-column:is(:fullscreen, .expanded) .stage {
-  flex: 1;
-  min-height: 0;
-  aspect-ratio: auto;
-  background: var(--panel);
+.workspace:is(:fullscreen, .expanded) .stage {
+  max-height: calc(100dvh - 5rem);
 }
-.viewport-column:is(:fullscreen, .expanded) .poster,
-.viewport-column:is(:fullscreen, .expanded) video {
+.workspace:is(:fullscreen, .expanded) :is(.poster, video) {
   object-fit: contain;
-}
-.viewport-column:is(:fullscreen, .expanded) .transport,
-.viewport-column:is(:fullscreen, .expanded) .controls {
-  flex: none;
 }
 @media (min-width: 1000px) and (max-height: 950px) {
   .wrap {
@@ -1078,5 +1069,248 @@ details[open] .toggle {
     transition:
       background-color 0.12s,
       border-color 0.12s;
+  }
+}
+
+/* Entry happens in the same panel as image selection and live controls. */
+.workspace {
+  scroll-margin-block-start: 1rem;
+}
+.viewport-column {
+  align-self: start;
+}
+.workspace.in-session {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.28rem;
+  overflow: hidden;
+}
+.workspace.in-session :is(.setup, .viewport-column) {
+  border: 0;
+  border-radius: 0;
+}
+.workspace.in-session .setup {
+  border-left: 1px solid var(--line);
+}
+.workspace.in-session .viewport-column {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.workspace.in-session .stage {
+  flex: 1;
+  min-height: 0;
+}
+.workspace .transport {
+  border-bottom: 0;
+}
+.setup.starting {
+  background: #f7faf8;
+}
+.startup-heading h2,
+.setup .ready-heading {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.45rem, 2.1vw, 2.1rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.startup-heading p,
+.entry-hint,
+.world-limit {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.entry-steps {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 1rem;
+}
+.entry-steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.entry-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 0.56rem);
+  left: 0.53rem;
+  height: calc(100% - 1.12rem);
+  border-left: 1px solid var(--line-deep);
+}
+.entry-steps i {
+  display: grid;
+  place-items: center;
+  width: 1.12rem;
+  height: 1.12rem;
+  border: 1px solid var(--line-deep);
+  border-radius: 50%;
+  background: var(--paper);
+  font: 700 0.75rem/1 var(--sans);
+}
+.entry-steps [data-state="done"] i {
+  background: var(--lime);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.entry-steps [data-state="current"] {
+  font-weight: 650;
+  color: var(--ink);
+}
+.entry-steps [data-state="current"] i {
+  border: 2px solid var(--ink);
+  background: var(--cyan);
+}
+.entry-steps [data-state="current"] i::before {
+  content: "";
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.entry-clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+  font-size: 0.85rem;
+}
+.entry-clock time {
+  font: 500 1.4rem/1.1 var(--mono);
+  letter-spacing: -0.05em;
+}
+.entry-hint {
+  margin: 0.45rem 0 0;
+}
+.setup .ready-heading {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.ready-heading i {
+  flex: none;
+  background: var(--lime);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  font: 700 0.97rem var(--sans);
+  border-radius: 50%;
+}
+.setup .controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 0.4rem;
+  padding: 1rem 0;
+}
+.setup .control-block {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.setup .control-help {
+  display: block;
+  grid-column: 1/-1;
+  max-width: none;
+  margin: 0;
+}
+.world-limit {
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.options label {
+  align-items: flex-start;
+}
+.options input {
+  margin-top: 0.18rem;
+  flex: none;
+}
+.options small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.79rem;
+  line-height: 1.4;
+  margin-top: 0.16rem;
+}
+.options label:has(select) {
+  flex-wrap: wrap;
+}
+.options label select {
+  max-width: 100%;
+}
+@media (max-width: 690px) {
+  .workspace.in-session .stage {
+    flex: none;
+  }
+  .workspace.in-session .setup {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .entry-steps {
+    display: flex;
+    margin: 0.9rem 0;
+  }
+  .entry-steps li {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+    line-height: 1.2;
+  }
+  .entry-steps li::after {
+    display: none;
+  }
+  .entry-steps li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    right: 0.28rem;
+    left: 1.4rem;
+    border-top: 1px solid var(--line-deep);
+  }
+  .setup .controls {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 0.5rem 1.8rem;
+    padding: 0.45rem 0 0.65rem;
+  }
+  .setup .control-block {
+    gap: 0.2rem;
+  }
+  .options {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  .workspace:is(:fullscreen, .expanded) {
+    align-content: start;
+    overflow: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-steps [data-state="current"] i::before {
+    animation: pulse-entry 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes pulse-entry {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
