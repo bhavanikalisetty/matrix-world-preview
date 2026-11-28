@@ -53,6 +53,7 @@ export type Snapshot = {
   configured: boolean;
   blockedPlay: boolean;
   hasVideo: boolean;
+  hasPlayed: boolean;
   inspecting: boolean;
   start: number;
   skippedCallbacks: number;
@@ -87,6 +88,7 @@ function initial(): Snapshot {
     configured: false,
     blockedPlay: false,
     hasVideo: false,
+    hasPlayed: false,
     inspecting: false,
     start: 0,
     skippedCallbacks: 0,
@@ -343,7 +345,7 @@ export class WorldSession {
             void this.close(
               "ended",
               a.stageTimer
-                ? "World complete. The model reached its 1,437-frame limit. Enter again to start a new world."
+                ? "The world reached its 1,437-frame limit. Enter again to start from your image."
                 : "Session closed.",
             );
         },
@@ -498,7 +500,7 @@ export class WorldSession {
         if (this.is(a))
           void this.close(
             "ended",
-            "World complete. The model reached its 1,437-frame limit. Enter again to start a new world.",
+            "The world reached its 1,437-frame limit. Enter again to start from your image.",
           );
       }, 500);
     } else if (data.type === "error") {
@@ -576,6 +578,7 @@ export class WorldSession {
       this.update({
         phase: "playing",
         first: timestamp - this.state.start,
+        hasPlayed: true,
         hasVideo: true,
         message: "You’re in. Look around.",
       });
@@ -626,6 +629,7 @@ export class WorldSession {
     this.update({
       phase: "playing",
       hasVideo: true,
+      hasPlayed: true,
       message: "You’re in. Frame timing is unavailable in this browser.",
     });
   }

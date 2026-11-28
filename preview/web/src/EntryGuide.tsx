@@ -5,9 +5,8 @@ const tips = [
     title: "Walk through the scene",
     body: (
       <>
-        Hold <kbd>W</kbd> or <kbd>S</kbd> to walk forward or back. Use{" "}
-        <kbd>A</kbd> and <kbd>D</kbd> to step sideways. On touchscreens, hold
-        the on-screen keys.
+        <kbd>W</kbd> and <kbd>S</kbd> move forward and back. Use <kbd>A</kbd>{" "}
+        and <kbd>D</kbd> to step sideways, or hold the on-screen keys.
       </>
     ),
   },
@@ -15,27 +14,21 @@ const tips = [
     title: "Turn the camera",
     body: (
       <>
-        Hold <kbd>←</kbd> or <kbd>→</kbd> to turn. Enable{" "}
-        <b>Look up and down</b> during play to use <kbd>↑</kbd> and <kbd>↓</kbd>
-        .
+        Hold <kbd>←</kbd> or <kbd>→</kbd> to turn. For <kbd>↑</kbd> and{" "}
+        <kbd>↓</kbd>, enable <b>Look up and down</b> during play.
       </>
     ),
   },
   {
     title: "Save a postcard",
-    body: (
-      <>
-        Use the camera button during play to save the frame you see. Use the
-        fullscreen button for a larger view.
-      </>
-    ),
+    body: <>See a view you like? Tap the camera button to save that frame.</>,
   },
   {
-    title: "Return to the starting image",
+    title: "Start from the same image",
     body: (
       <>
-        Choose <b>Restart world</b> to explore the same image again. To try
-        another image, leave the world first.
+        Choose <b>Restart world</b> for another pass. To switch images, leave
+        the world and pick a new one.
       </>
     ),
   },
@@ -44,40 +37,31 @@ const tips = [
 export function EntryGuide() {
   const [page, setPage] = useState(0);
   const [hidden, setHidden] = useState(false);
-  const [paused, setPaused] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [hovered, setHovered] = useState(false);
   const region = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => {
-      if (query.matches) setPaused(true);
-    };
-    query.addEventListener("change", change);
-    return () => query.removeEventListener("change", change);
-  }, []);
-
-  useEffect(() => {
-    if (hidden || paused || hovered) return;
+    if (hidden) return;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number;
     function schedule() {
       window.clearTimeout(timer);
-      if (!document.hidden)
+      if (!document.hidden && !reducedMotion.matches) {
         timer = window.setTimeout(
-          () => setPage((p) => (p + 1) % tips.length),
-          8000,
+          () => setPage((current) => (current + 1) % tips.length),
+          6000,
         );
+      }
     }
     schedule();
     document.addEventListener("visibilitychange", schedule);
+    reducedMotion.addEventListener("change", schedule);
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", schedule);
+      reducedMotion.removeEventListener("change", schedule);
     };
-  }, [hidden, paused, hovered, page]);
+  }, [hidden, page]);
 
   useLayoutEffect(() => {
     const guide = region.current;
@@ -87,76 +71,43 @@ export function EntryGuide() {
     };
   }, []);
 
-  function turnPage(delta: number) {
-    setPaused(true);
-    setPage((p) => (p + delta + tips.length) % tips.length);
-  }
-
   return (
     <section
       ref={region}
       className={"entry-guide" + (hidden ? " collapsed" : "")}
+      data-tip={page}
       aria-label="Player guide"
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setHovered(true);
-      }}
-      onPointerLeave={() => setHovered(false)}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && !hidden) {
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !hidden) {
           setHidden(true);
           toggle.current?.focus();
         }
       }}
     >
-      <div className="guide-top">
-        {!hidden && (
-          <span>
-            Player guide{" "}
-            <span className="guide-count">
-              {page + 1} / {tips.length}
-            </span>
-          </span>
-        )}
-        <button
-          ref={toggle}
-          type="button"
-          aria-expanded={!hidden}
-          aria-controls="guide-content"
-          onClick={() => setHidden(!hidden)}
-          onFocus={() => setPaused(true)}
-        >
-          {hidden ? "Show guide" : "Hide guide"}
-        </button>
-      </div>
+      <button
+        ref={toggle}
+        type="button"
+        className="guide-toggle"
+        aria-label={hidden ? "Show tips" : "Hide tips"}
+        aria-expanded={!hidden}
+        aria-controls="guide-content"
+        onClick={() => setHidden(!hidden)}
+      >
+        {hidden ? "Show tips" : <span aria-hidden="true">×</span>}
+      </button>
       <div id="guide-content" hidden={hidden}>
-        <div aria-live={paused ? "polite" : "off"} aria-atomic="true">
-          <h3>{tips[page].title}</h3>
-          <p>{tips[page].body}</p>
-        </div>
-        <div className="guide-nav">
-          <button
-            type="button"
-            aria-label="Previous tip"
-            onFocus={() => setPaused(true)}
-            onClick={() => turnPage(-1)}
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            aria-label="Next tip"
-            onFocus={() => setPaused(true)}
-            onClick={() => turnPage(1)}
-          >
-            Next
-          </button>
-          <button
-            type="button"
-            className="guide-auto"
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? "Resume tips" : "Pause tips"}
-          </button>
+        <h3>{tips[page].title}</h3>
+        <p>{tips[page].body}</p>
+        <div className="guide-dots" role="group" aria-label="Choose a tip">
+          {tips.map((tip, index) => (
+            <button
+              type="button"
+              key={tip.title}
+              aria-label={tip.title}
+              aria-current={page === index ? "true" : undefined}
+              onClick={() => setPage(index)}
+            />
+          ))}
         </div>
       </div>
     </section>

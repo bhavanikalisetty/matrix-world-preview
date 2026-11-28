@@ -8,20 +8,20 @@ Each recommendation below has a suggested owner, a starting point in the code an
 
 | Priority | First deliverable | Suggested owner | Completion check |
 |---|---|---|---|
-| 1. First playable visit | Publish the verified WebRTC client and one lookup from browser support code to terminal runner record. | WMA SDK, Developer Experience, Serverless observability | Reproduce a cold start, busy seat, cancel, normal leave, lost connection and model exhaustion. Show the first generated frame and usable control when play succeeds. Record an explicit unknown when an observer disappears. |
+| 1. First playable visit | Publish the verified WebRTC client and a support-code lookup that shows how the runner ended. | WMA SDK, Developer Experience, Serverless observability | Reproduce a cold start, busy seat, cancel, normal leave, lost connection and model exhaustion. Show the first generated frame and usable control when play succeeds. Record an explicit unknown when an observer disappears. |
 | 2. Model release benchmarks | Ship the saved browser comparison with the verified Matrix-Game prefill, the original encoder and a fallback. | Inference and Examples | Match all conditioning values on pinned fixtures. Repeat the warm browser comparison and check steering delay, cadence and image quality before release. |
 | 3. GPU idle policy | Join play intervals and failed opens to the same app, revision and metering window. Replay the actual arrivals under two idle policies. | Serverless Billing and Analytics | Reconcile GPU and admission charges to the bill within stated rounding and posting lag. Show cost per playable minute and the fraction of visitors meeting the agreed entry deadline. Handle zero playable minutes. |
 
-### 1. Make the visit diagnosable
+### 1. Connect when the GPU is ready and trace failures
 
-Start with the [session trace contract](./briefs/session-trace.md) and [docs release checks](./briefs/release-checks.md). Inspect `preview/web/src/session.ts`, `preview/api/gateway.mjs`, `preview/admission.py` and `fal_demos/video/wma/matrix_game.py` in the [reference repository](https://github.com/bhavanikalisetty/matrix-world-preview). The demo already has cancellation, generation-scoped input markers, a support code, bounded progress, a terminal summary and a previous-visit receipt. The useful platform work is to join those signals in the existing request detail and release a client that exercises them.
+Start with the [session trace contract](./briefs/session-trace.md) and [docs release checks](./briefs/release-checks.md). Inspect `preview/web/src/session.ts`, `preview/api/gateway.mjs`, `preview/admission.py` and `fal_demos/video/wma/matrix_game.py` in the [reference repository](https://github.com/bhavanikalisetty/matrix-world-preview). The demo already has cancellation, generation-scoped input markers, a support code, bounded progress, a terminal summary and a previous-visit receipt. Show these events together in request details and ship the tested entry flow in the WMA client.
 
 **Small changes to ship with the example**
 
 - **Docs:** Pin a Python and JavaScript pair that passed real cold and warm playback. Show submit, read and cancel scopes and keep the fal credential in the proxy. Exercise expired credentials and explain the observed 404 on a submit-only key.
 - **SDK:** Preserve browser route information when the runner probe times out. Offer forced TURN as a pre-session diagnostic. Return the partial result with a reason, and clean up peers on retry.
 - **Playground:** Make leaving the viewer and ending the session distinct actions. Show when settings lock, when the GPU is preparing, when controls become available, and why a world ended. Keep a clear recovery action in the player.
-- **Monitoring:** Define first display at browser presentation. Count activation after an intended visit reaches its first correct frame and a sampled control. Mark hidden-tab intervals separately. Expose gross unknown exits; do not infer a network failure solely from a missing terminal event.
+- **Monitoring:** Define first display at browser presentation. Count activation after an intended visit reaches its first correct frame and a sampled control. Mark hidden-tab intervals separately. Count visits with no recorded end separately. A missing event cannot identify the cause.
 - **Release test:** Start with zero runners. Play, cancel during a cold start, retry, force relay, restart, disconnect and check that another visitor gets the slot. Verify the floor, the runner’s terminal state and the account GPU count. Keep synthetic client tests separate from metered GPU trials.
 
 ### 2. Benchmark each model release
@@ -32,7 +32,9 @@ Save the baseline, candidate, approved inputs and test thresholds together. Run 
 
 ### 3. Put cost next to latency
 
-Follow the [cohort cost brief](./briefs/cohort-cost.md). Preserve the difference between customer-visible Marketplace frame units, the app owner’s Serverless bill and an end player’s usable minutes. Release an operator-only preview with explicit observation windows. Include cold setup, play, shared idle and failed attempts in cost attribution. Show unallocated amounts and missing client data. Keep low/typical/high occupancy scenarios available for the in-house comparison. A simulated cheaper policy can still miss the partner’s entry deadline.
+Follow the [cohort cost brief](./briefs/cohort-cost.md). Preserve the difference between customer-visible Marketplace frame units, the app owner’s metered GPU and CPU costs and an end player’s usable minutes. Release an operator-only preview with explicit observation windows. Include cold setup, play, shared idle and failed attempts in cost attribution. Show unallocated amounts and missing client data. Keep low/typical/high occupancy scenarios available for the in-house comparison. A simulated cheaper policy can still miss the partner’s entry deadline.
+
+The demo’s **Cost per playable minute** reads the [metered usage record](./benchmarks/cohort-cost.json). It shows GPU and admission CPU costs across the same 20 warm visits as the deck. An operator view for current visits needs usage records from the provider and playback timestamps from the client.
 
 ### Follow-up work for partner releases
 

@@ -86,6 +86,21 @@ function WarmRuns() {
         prefill. The change shortened entry. It left a separate latency problem
         during play.
       </p>
+      <h2 id="measure-input-delay">Measure the cost of marking inputs</h2>
+      <p>
+        In a separate test I used Pine heath, seed 42 and the same right turn.
+        After a warm-up, I alternated four visits with frame IDs on and four
+        with them off. The median displayed frame rate was 17.00 FPS with IDs
+        and 16.93 without. The runner writes each ID on the CPU after the frame
+        leaves the GPU. The browser reads it to match a keypress to the screen.
+      </p>
+      <p>
+        To repeat the test, run <code>preview/tests/marker-overhead.mjs</code>{" "}
+        with the same browser, GPU and input sequence.{" "}
+        <a href="/benchmarks/input-marker.json" download>
+          Download the eight visits (JSON)
+        </a>
+      </p>
       <p>
         <a href="/appendix/model-benchmark/">Inference release checks</a> ·{" "}
         <a href="/benchmarks/release-pairs.json" download>
@@ -148,6 +163,14 @@ function SceneReplay() {
         357 frames. The first 141 also matched the upstream loop. That locates
         this scene’s distortion in generation. Network stalls need a separate
         test.
+      </p>
+      <h2 id="upward-camera-test">Why the sky turns black</h2>
+      <p>
+        Holding the camera up on Pine heath and Autumn road produced dark rows
+        across the full height of the raw frames. Keeping the camera level
+        produced none in the matched runs. The demo starts with a level camera
+        and lets visitors enable tilt. Looking down or restarting can recover
+        the view.
       </p>
       <p>
         <a href="/appendix/evidence/">All measurements</a> ·{" "}

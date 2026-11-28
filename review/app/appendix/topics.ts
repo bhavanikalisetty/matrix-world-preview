@@ -2,7 +2,7 @@ type Topic = { title: string; slide: string; file?: string };
 
 export const topics: Record<string, Topic> = {
   "cold-starts": { title: "Cold starts and recovery", slide: "readiness" },
-  "warm-starts": { title: "Ten matched warm starts", slide: "browser-trial" },
+  "warm-starts": { title: "Ten pairs of warm starts", slide: "browser-trial" },
   "serving-cost": {
     title: "Serving costs and traffic simulation",
     file: "briefs/cohort-cost.md",

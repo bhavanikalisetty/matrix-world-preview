@@ -1101,7 +1101,7 @@ dialog nav a span {
 }
 .appendix-index {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
   margin-top: clamp(26px, 4vh, 50px);
 }

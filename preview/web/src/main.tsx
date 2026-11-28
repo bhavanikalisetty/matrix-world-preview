@@ -1,3 +1,4 @@
+import { CostBreakdown } from "./CostBreakdown";
 import { EntryGuide } from "./EntryGuide";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -29,10 +30,10 @@ const controls = [
   {
     name: "Move",
     keys: [
-      ["W", "forward", "Move forward"],
-      ["A", "left", "Move left"],
-      ["S", "back", "Move back"],
-      ["D", "right", "Move right"],
+      ["W", "forward", "Move forward", "↑"],
+      ["A", "left", "Move left", "←"],
+      ["S", "back", "Move back", "↓"],
+      ["D", "right", "Move right", "→"],
     ],
   },
   {
@@ -121,7 +122,7 @@ function Startup({
   const phase = snapshot.phase;
   if (!(phase in entryStage)) return null;
   const step = entryStage[phase as keyof typeof entryStage];
-  const restarting = snapshot.first !== null;
+  const restarting = snapshot.hasPlayed;
   const titles = [
     "Reserving your session",
     "Preparing the GPU",
@@ -133,10 +134,10 @@ function Startup({
     snapshot.readinessCheck === "retrying"
       ? "Rechecking the runner. Your session is still reserved."
       : snapshot.readinessCheck === "running"
-        ? "The runner is answering its readiness check."
+        ? "The GPU is starting. We’ll connect you when the model is ready."
         : snapshot.readinessCheck === "queued"
-          ? "The readiness check is queued. A cold GPU can take several minutes to start."
-          : "A cold GPU can take several minutes to start.",
+          ? "Waiting for the GPU. Starting from cold can take several minutes."
+          : "Starting a cold GPU can take several minutes.",
     "Opening the WebRTC connection for video and controls.",
     "Waiting for the model’s next frame to reach your screen.",
   ][step];
@@ -163,7 +164,7 @@ function Startup({
         ))}
       </ol>
       <div className="entry-clock">
-        <span>Time since Enter</span>
+        <span>Time since entry</span>
         <time aria-live="off" dateTime={`PT${elapsed}S`}>
           {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
         </time>
@@ -304,24 +305,21 @@ function App() {
   }
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
-      if (
-        !canMove ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        e.repeat ||
-        !keyMap[e.code] ||
-        (!allowTilt && isTilt(keyMap[e.code]))
-      )
+      if (!canMove || e.metaKey || e.ctrlKey || e.altKey || !keyMap[e.code])
         return;
       if (
         (e.target as HTMLElement).closest(
-          "input:not([type=checkbox]), select, textarea, [contenteditable=true]",
+          "input:not([type=checkbox]), select, textarea, [contenteditable=true], .measurements, .diagnostics, header",
         )
       )
         return;
+      if (!allowTilt && isTilt(keyMap[e.code])) {
+        if ((e.target as HTMLElement).closest("#stage, .controls"))
+          e.preventDefault();
+        return;
+      }
       e.preventDefault();
-      setKey(e.code, keyMap[e.code]);
+      if (!e.repeat) setKey(e.code, keyMap[e.code]);
     }
     function keyup(e: KeyboardEvent) {
       if (pressed.current.has(e.code)) {
@@ -446,7 +444,10 @@ function App() {
       "world-trace.json",
     );
   }
-  function steerButton([key, action, label]: string[], north = false) {
+  function steerButton(
+    [key, action, label, touchKey]: string[],
+    north = false,
+  ) {
     return (
       <button
         type="button"
@@ -457,6 +458,7 @@ function App() {
           (held.includes(action) ? "held" : "")
         }
         aria-label={label}
+        title={label}
         onPointerDown={(e) => {
           e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -479,7 +481,16 @@ function App() {
         }}
         onBlur={() => setKey("button" + action)}
       >
-        {key}
+        {touchKey ? (
+          <>
+            <span className="keyboard-key">{key}</span>
+            <span className="touch-key" aria-hidden="true">
+              {touchKey}
+            </span>
+          </>
+        ) : (
+          key
+        )}
       </button>
     );
   }
@@ -490,10 +501,11 @@ function App() {
       : config?.requiresInvite
         ? "Enter your invite code to open a session."
         : config?.enabled
-          ? "A cold GPU can take several minutes to start."
+          ? "Starting a cold GPU can take several minutes."
           : config
             ? "Live sessions are offline."
             : "Checking the session server…");
+  const finished = snap.phase === "ended" || snap.phase === "failed";
   const metricState = snap.hasVideo
     ? "Live browser measurements"
     : snap.trace.length
@@ -631,7 +643,7 @@ function App() {
                 </div>
               </div>
               {starting &&
-                snap.first === null &&
+                !snap.hasPlayed &&
                 !snap.blockedPlay &&
                 elapsed >= 3 && <EntryGuide />}
               {snap.blockedPlay && (
@@ -698,7 +710,12 @@ function App() {
                     </div>
                   ))}
                   <p className="control-help">
-                    Hold a key or an on-screen button to steer.
+                    <span className="keyboard-key">
+                      Hold W to walk forward. Hold ← or → to turn.
+                    </span>
+                    <span className="touch-key">
+                      Press and hold a button to move or turn.
+                    </span>
                   </p>
                 </div>
 
@@ -726,7 +743,7 @@ function App() {
                 <p className="tilt-help">
                   {allowTilt
                     ? "If the sky turns black, look down or restart."
-                    : "Enable ↑ and ↓ for vertical camera movement."}
+                    : "Left and right always turn the camera."}
                 </p>
                 <div className="world-limit">
                   {snap.progress ? (
@@ -835,6 +852,16 @@ function App() {
               </>
             )}
             <div className="action-area">
+              {finished && (
+                <div className={"visit-result " + snap.phase} role="status">
+                  <p>{snap.message}</p>
+                  {snap.supportCode && (
+                    <small>
+                      Support code <code>{snap.supportCode}</code>
+                    </small>
+                  )}
+                </div>
+              )}
               {config?.requiresInvite ? (
                 <form onSubmit={login} className="login">
                   <label htmlFor="invite">Invite code</label>
@@ -863,7 +890,7 @@ function App() {
                       clearKeys();
                       void world.close(
                         "ended",
-                        snap.hasVideo || snap.first !== null
+                        snap.hasPlayed
                           ? "You left the world."
                           : "Entry cancelled.",
                       );
@@ -885,7 +912,7 @@ function App() {
                     {active
                       ? snap.phase === "closing"
                         ? "Releasing…"
-                        : snap.hasVideo
+                        : snap.hasPlayed
                           ? "Leave world"
                           : "Cancel entry"
                       : "Enter world"}
@@ -893,7 +920,7 @@ function App() {
                   <Icon name={active ? "close" : "enter"} />
                 </button>
               )}
-              {!active && (
+              {!active && (!finished || authNote) && (
                 <p className="session-note" role="status">
                   {authNote || sessionMessage}
                 </p>
@@ -911,7 +938,7 @@ function App() {
               [
                 "First displayed frame",
                 metricValue(snap.first, "time"),
-                "Enter → first frame on screen",
+                "From Enter to the first frame on screen",
               ],
               [
                 "Displayed frame rate",
@@ -927,10 +954,10 @@ function App() {
                 "Input to display",
                 metricValue(snap.latency, "time"),
                 snap.latency !== null
-                  ? "Control → frame on screen"
+                  ? "From input to its first frame on screen"
                   : (snap.settings?.debug ?? debug)
                     ? "Waiting for a marked input"
-                    : "Turn on Measure input delay before entry",
+                    : "Enable “Measure input delay” before entry",
               ],
             ].map(([label, value, note]) => (
               <div key={label}>
@@ -940,6 +967,7 @@ function App() {
               </div>
             ))}
           </div>
+          <CostBreakdown />
         </section>
         <details className="diagnostics">
           <summary>
@@ -962,8 +990,8 @@ function App() {
                 <span>
                   Measure input delay
                   <small>
-                    Mark generated frames to time a control from keypress to
-                    display.
+                    Adds a small ID to the video so the browser can time your
+                    keypress to the frame that used it.
                   </small>
                 </span>
               </label>
@@ -990,7 +1018,7 @@ function App() {
                       ? "Choose how the model prepares your image before entering."
                       : snap.phase === "closing"
                         ? "You can change modes when the session closes."
-                        : snap.hasVideo
+                        : snap.hasPlayed
                           ? "Set at entry. Choose Leave world to change modes."
                           : "Set at entry. Choose Cancel entry to change modes."}
                   </small>

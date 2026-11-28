@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { topics } from "../app/appendix/topics";
 
 const demo = "https://world-preview-lab.vercel.app";
 
@@ -87,8 +88,8 @@ function Market() {
         <div className="model-axis lower">Catalog model</div>
       </figure>
       <p className="takeaway">
-        Dream Labs tested WMA by sending camera frames to its model and actions
-        back to a robot.
+        In the Dream Labs test, a robot sent camera images to its model over WMA
+        and got its next action back.
         <b>
           {" "}
           I’d have fal retry failed starts, test each release and show teams
@@ -115,10 +116,10 @@ function Decision() {
         <li>
           <span className="rank">1</span>
           <div>
-            <h3>Recover sessions when a GPU takes time to start</h3>
+            <h3>Wait for the GPU before connecting</h3>
             <p>
-              Open WebRTC when the GPU is ready. Let players retry a failed
-              connection.
+              Show progress during setup. Open WebRTC when the runner is ready
+              and let the player retry if the connection fails.
             </p>
           </div>
           <span className="owner">WMA SDK</span>
@@ -126,10 +127,10 @@ function Decision() {
         <li>
           <span className="rank">2</span>
           <div>
-            <h3>Benchmark each model before release</h3>
+            <h3>Test each model release against the last</h3>
             <p>
-              Start with Matrix-Game. Compare what players see, how long they
-              wait and how quickly controls respond.
+              Replay the same inputs. Compare image quality, time to first frame
+              and how quickly controls respond.
             </p>
           </div>
           <span className="owner">Inference + Examples</span>
@@ -137,10 +138,10 @@ function Decision() {
         <li>
           <span className="rank">3</span>
           <div>
-            <h3>Recommend an idle timeout from real traffic</h3>
+            <h3>Use real traffic to set the GPU idle timeout</h3>
             <p>
-              Show how much each timeout costs and how many players would face a
-              cold start.
+              Show what each setting would cost and how many players would wait
+              for a GPU to restart.
             </p>
           </div>
           <span className="owner">Serverless Analytics</span>
@@ -156,22 +157,22 @@ function Sessions() {
       <Title>My proxy timed out during GPU setup</Title>
       <div className="diagnosis">
         <div>
-          <p className="label">My proxy stopped waiting</p>
+          <p className="label">From request to proxy timeout</p>
           <strong className="numeral">5m 03s</strong>
         </div>
         <div>
-          <p className="label">The runner finished setup</p>
+          <p className="label">From runner setup to ready</p>
           <strong className="numeral">11m 47s</strong>
         </div>
       </div>
       <p className="chart-note">
-        Slower of two cold starts. Each duration starts on its own clock.
+        Both timings come from the slower of two cold starts.
       </p>
       <div className="recovery-test">
         <h3>Open WebRTC when the runner is ready</h3>
         <p>
-          I tested the new flow from zero GPUs. I cancelled during setup, tried
-          again and could play 117 seconds after retry.
+          I started with zero GPUs, canceled during setup and tried again. The
+          first frame appeared 117 seconds after I retried.
         </p>
       </div>
       <div className="references">
@@ -226,11 +227,10 @@ function Proof() {
         </aside>
       </div>
       <p className="takeaway">
-        All ten images started faster.{" "}
-        <b>Run the same player tests on the next model release.</b>
+        The first generated frame arrived sooner for all ten images.
       </p>
       <div className="references">
-        <span>10 paired runs on a warm H100</span>
+        <span>20 warm visits · 10 image pairs</span>
         <LinkOut href="/appendix/warm-starts/">Paired results</LinkOut>
         <LinkOut href="/appendix/model-benchmark/">Release checks</LinkOut>
       </div>
@@ -307,7 +307,7 @@ function Cost() {
 function FollowOns() {
   return (
     <>
-      <Title>What else model teams could do on fal</Title>
+      <Title>Help teams test and share a live model</Title>
       <div className="follow-ons">
         <div>
           <h3>Show which permissions the API key needs</h3>
@@ -322,8 +322,8 @@ function FollowOns() {
         <div>
           <h3>Catch scene drift before release</h3>
           <p>
-            The cabin broke apart with the camera still. Check how long it
-            stays recognizable on the next release.
+            The cabin broke apart with the camera still. Check how long it stays
+            recognizable on the next release.
           </p>
           <div className="replay-example">
             <figure>
@@ -352,8 +352,8 @@ function FollowOns() {
         <div>
           <h3>Put a live model in a buyer’s hands</h3>
           <p>
-            Give research labs a private demo where buyers can try their own
-            images. Let consumer teams share a playable link.
+            Generate a demo when a team deploys. Let the team share a public
+            link or invite buyers to try their own images privately.
           </p>
           <LinkOut href="/appendix/partner-launch/">
             Partner launch plan
@@ -362,8 +362,9 @@ function FollowOns() {
         <div>
           <h3>Use real sessions for evals and training</h3>
           <p>
-            Save the inputs and what should happen. Replay the test on each
-            release. For training, let an agent try new actions on fal Compute.
+            Save a real input and the result the team expects. Test it on each
+            release, then let an agent try new actions in the same scene on fal
+            Compute.
           </p>
           <LinkOut href="/appendix/replay-to-training/">Compute pilot</LinkOut>
         </div>
@@ -414,31 +415,44 @@ export function Appendix({
         <Title>Appendix</Title>
       )}
       <div className="appendix-index">
-        <section>
-          <h3>Experiments</h3>
-          <LinkOut href="/appendix/cold-starts/">
-            Cold starts and recovery
-          </LinkOut>
-          <LinkOut href="/appendix/warm-starts/">
-            Ten matched warm starts
-          </LinkOut>
-          <LinkOut href="/appendix/serving-cost/">
-            Serving costs and traffic simulation
-          </LinkOut>
-          <LinkOut href="/appendix/scene-quality/">
-            Moonlit lake frame study
-          </LinkOut>
-        </section>
-        <section>
-          <h3>Product decisions</h3>
-          <LinkOut href="/appendix/market/">Market comparison</LinkOut>
-          <LinkOut href="/appendix/implementation/">
-            Recommendations and rollout criteria
-          </LinkOut>
-          <LinkOut href="/appendix/evidence/">
-            Test methods and source data
-          </LinkOut>
-        </section>
+        {[
+          {
+            title: "Experiments",
+            pages: [
+              "cold-starts",
+              "warm-starts",
+              "serving-cost",
+              "scene-quality",
+            ],
+          },
+          {
+            title: "Platform and SDK",
+            pages: [
+              "market",
+              "session-trace",
+              "model-benchmark",
+              "release-checks",
+            ],
+          },
+          {
+            title: "Pilots and handoff",
+            pages: [
+              "partner-launch",
+              "replay-to-training",
+              "implementation",
+              "evidence",
+            ],
+          },
+        ].map(({ title, pages }) => (
+          <section key={title}>
+            <h3>{title}</h3>
+            {pages.map((slug) => (
+              <LinkOut key={slug} href={`/appendix/${slug}/`}>
+                {topics[slug].title}
+              </LinkOut>
+            ))}
+          </section>
+        ))}
       </div>
       <div className="agent-file">
         <div>
@@ -476,7 +490,7 @@ export const chapters = [
   },
   {
     id: "follow-ups",
-    title: "What else model teams could do on fal",
+    title: "Help teams test and share a live model",
     Slide: FollowOns,
   },
   {
