@@ -371,28 +371,24 @@ function FollowOns() {
 function Close() {
   return (
     <>
-      <Title>Make the next model easier to launch on fal</Title>
+      <Title>What fal should build once</Title>
       <div className="release-handoff">
         <section>
           <h3>What model teams bring</h3>
-          <p>The new model and the scenes it needs to handle.</p>
+          <p>Their world model</p>
+          <div>The images and controls they want to test.</div>
         </section>
         <section>
-          <h3>What fal should carry forward</h3>
-          <p>
-            Session recovery, tests from real play and the cost history for each
-            release.
-          </p>
+          <h3>What fal should provide</h3>
+          <p>A managed browser player</p>
+          <div>
+            Players can reconnect after a timeout. Teams can replay their scenes
+            to compare steering delay and cost per playable minute.
+          </div>
         </section>
       </div>
-      <p className="close-ask">
-        <b>Start with recovery on two models.</b> Count how many players get in
-        and make their first move.
-      </p>
       <div className="references">
-        <LinkOut href="/appendix/implementation/">
-          Rollout and adoption metrics
-        </LinkOut>
+        <LinkOut href="/appendix/implementation/">Implementation plan</LinkOut>
       </div>
     </>
   );
@@ -476,7 +472,7 @@ export const chapters = [
   },
   {
     id: "handoff",
-    title: "Make the next model easier to launch on fal",
+    title: "What fal should build once",
     Slide: Close,
   },
   { id: "appendix", title: "Appendix", Slide: Appendix },
