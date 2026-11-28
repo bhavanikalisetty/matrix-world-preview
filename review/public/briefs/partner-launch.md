@@ -10,7 +10,7 @@ Proposed owner: Partnerships with an FDE, Product Analytics and Finance. Start w
 | Open-weight model lab | Hosted endpoints, runnable examples and optional Gallery listing | Publish a licensed starter, revision-pinned benchmark card and a link from the paper or model card to a live demo and API. | Evaluators reaching first success, then unique paying integrations |
 | Private model vendor | Private serving and optional enterprise co-sell | Bring one qualified buyer, an approved private input set and a written evaluation target. Review with the buyer and offer an agreed paid deployment if it passes. | Buyer trials reaching paid production, time to contract and 30-day paid usage |
 
-The same team can choose more than one route. Confirm the model and image licenses, capacity window, private/public boundary and consent for publicity separately. Keep private weights and buyer examples out of public artifacts. For Lumen, offer the private waitlist path first. Confirm legal domicile for any regional startup program.
+The same team can choose more than one route. Confirm the model and image licenses, capacity window, private/public boundary and consent for publicity separately. Keep private weights and buyer examples out of public artifacts. Confirm legal domicile for any regional startup program.
 
 ## Credits
 

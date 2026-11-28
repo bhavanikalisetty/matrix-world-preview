@@ -48,9 +48,15 @@ Use the [partner launch brief](./briefs/partner-launch.md) for the waitlist path
 | European player cohort | Confirm the partner’s region, data processing requirements and fal placement capabilities | Regional first frame, steering response, relay route, failures and export permissions. Make a launch commitment only after a regional test. |
 | Headless environment and policy training | A partner-approved reward, resettable task, permissioned fixtures and a separate budget | Compare held-out task success, cost per successful rollout and impact on live play. [Compute pilot and stop criteria](./briefs/replay-to-training.md) |
 
-## Review after the second release
+## Decide whether to make recovery the WMA default
 
-The product lead owns one weekly pilot review with customer engineering, FDE, Support and Billing. Keep three denominators visible: intended visits, playable minutes and enrolled partners. Count people who abandon, teams that stall and spend after credits expire. I’d expand once two of the three partners ship a second paid revision themselves and meet the cost and latency limits they set before launch. Investigate misses before adding partners.
+WMA SDK owns an opt-in version of the reference client. Test it against the current client on Matrix-Game and a second world model. Match app revision, runner state, region and traffic within each model. Set the minimum worthwhile improvement, warm first-frame limit and cost ceiling before collecting results. Keep all intended visits in the denominator. A retry belongs to the same visit. Report cold first-turn success with counts and uncertainty, warm first-frame latency, GPU cost per playable minute, and GPU usage after cancel. Verify seat release by admitting the next visit. Investigate missing telemetry separately.
+
+Expand when both models show the agreed improvement and stay within limits. Fix capacity leaks before expanding. Keep a rollback switch for the client. Later, track whether teams can deploy another checkpoint without FDE intervention.
+
+## Market comparison and traffic simulation
+
+Use the [market brief](./briefs/market-position.md) for alternative products and sources. The [capacity simulation](https://world-preview-fieldnotes.vercel.app/appendix/serving-cost/#sim-title) models 100 sequential one-minute visits with 180s or 420s between visits. Reproduce its inputs in `review/components/CapacitySimulation.tsx`. Hold 306.88s setup and $0.00125 per GPU-second constant. With 75 short gaps, verify $53.36 against $43.34 and 100 against 25 cold starts. Test both endpoints and the policy crossover between 56 and 57 short gaps. Market share, customer conversion and retention need field data.
 
 ## Sources for program and platform claims
 

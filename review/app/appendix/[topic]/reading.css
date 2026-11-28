@@ -1,0 +1,129 @@
+.reading-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 16px max(6vw, 20px);
+}
+.reading-header img {
+  display: block;
+}
+.reading-header nav {
+  display: flex;
+  gap: 20px;
+}
+.reading {
+  max-width: 960px;
+  margin: clamp(28px, 6vw, 80px) auto;
+  padding: 0 clamp(18px, 4vw, 55px) 56px;
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.reading h1 {
+  font-size: clamp(34px, 4.8vw, 72px);
+  text-wrap: balance;
+  margin-bottom: 28px;
+}
+.reading h2 {
+  font-size: clamp(23px, 2.5vw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 36px 0 12px;
+  text-wrap: balance;
+}
+.reading h3 {
+  margin-top: 22px;
+}
+.reading p,
+.reading ul,
+.reading ol,
+.reading figure {
+  margin: 14px 0;
+}
+.reading img {
+  max-width: 100%;
+  height: auto;
+}
+.reading figcaption,
+.reading caption {
+  color: var(--muted);
+  font-size: 0.88em;
+  text-align: left;
+  padding-block: 6px;
+}
+.reading table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  margin: 18px 0;
+  font-size: 0.92em;
+}
+.reading td,
+.reading th {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.reading th {
+  font-weight: 600;
+}
+.reading thead th {
+  border-bottom-color: var(--ink);
+}
+.reading pre {
+  overflow: auto;
+}
+.reading code {
+  overflow-wrap: anywhere;
+}
+.reading footer {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.simulation {
+  margin: 28px 0;
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--wash);
+  border: 1px solid var(--line);
+}
+.simulation h2 {
+  margin-top: 0;
+}
+.simulation label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-weight: 560;
+}
+.simulation output {
+  font-family: var(--pixel);
+}
+.simulation input {
+  width: 100%;
+  accent-color: #3c6223;
+  min-height: 32px;
+}
+.simulation summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.scroll-table {
+  overflow-x: auto;
+}
+@media (max-width: 700px) {
+  .reading > div > table {
+    display: block;
+    overflow: auto;
+  }
+  .reading td,
+  .reading th {
+    padding: 7px 6px;
+  }
+  .reading-header nav {
+    font-size: 14px;
+    gap: 12px;
+  }
+}

@@ -28,7 +28,7 @@ November 27, 2026. These measurements cover stock Matrix-Game and the candidate 
 
 The first playground attempt ran while the revision was deploying. The second timeout came from the local proxy. Separate those failure paths. The second weight fetch took about seven seconds while complete setup took much longer. The logs alone cannot assign the remaining time to particular layers.
 
-The chart compares elapsed durations, rounded to whole seconds. It uses the exact 306.88-second first setup for the cost illustration. The cost calculator holds H100 price and setup duration constant. Its interval runs from one disconnect to readiness for a second visitor. It adds eligible idle seconds and next setup if the idle tail expires. It excludes active play, termination, concurrent load and demand beyond the two visits. Results are hypotheses until reconciled with a metered cohort.
+The proxy timeout and runner setup are separate elapsed durations from the same boot. Their clocks start at different events. It uses the exact 306.88-second first setup for the cost illustration. The cost calculator holds H100 price and setup duration constant. Its interval runs from one disconnect to readiness for a second visitor. It adds eligible idle seconds and next setup if the idle tail expires. It excludes active play, termination, concurrent load and demand beyond the two visits. Results are hypotheses until reconciled with a metered cohort.
 
 ## Instrumented H100 experiment
 

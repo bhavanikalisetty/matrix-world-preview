@@ -8,10 +8,16 @@ function Title({ children }: { children: ReactNode }) {
 }
 
 function LinkOut({ href, children }: { href: string; children: ReactNode }) {
+  const external = href.startsWith("https://");
   return (
-    <a className="source" href={href} target="_blank" rel="noreferrer">
+    <a
+      className="source"
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
+    >
       {children}
-      <span aria-hidden="true"> ↗</span>
+      {external && <span aria-hidden="true"> ↗</span>}
     </a>
   );
 }
@@ -39,22 +45,59 @@ function Cover() {
   );
 }
 
+function Market() {
+  return (
+    <>
+      <Title>Where fal can win</Title>
+      <p className="lead">
+        For a studio bringing its own checkpoint, the choice comes down to who
+        will run the player’s session.
+      </p>
+      <dl className="market-options">
+        <div>
+          <dt>Generate a clip</dt>
+          <dd>Higgsfield offers a catalog of image and video APIs.</dd>
+        </div>
+        <div>
+          <dt>Host model weights</dt>
+          <dd>
+            Modal and Baseten let teams deploy custom inference endpoints.
+          </dd>
+        </div>
+        <div>
+          <dt>Run an interactive world</dt>
+          <dd>
+            Daydream Scope streams model plugins over WebRTC. fal WMA combines
+            managed WebRTC, Serverless and optional Gallery distribution.
+          </dd>
+        </div>
+      </dl>
+      <p className="takeaway">
+        <b>I’d judge fal on the player experience.</b> Can players get in and
+        steer? How long do they wait? What does the studio spend per minute of
+        play?
+      </p>
+      <div className="references">
+        <LinkOut href="/appendix/market/">
+          Compare platforms and sources
+        </LinkOut>
+      </div>
+    </>
+  );
+}
+
 function Decision() {
   return (
     <>
       <Title>What I’d ship first</Title>
-      <p className="lead">
-        I started the stock example twice from zero, timed 20 visits on a warm GPU
-        and checked the bill.
-      </p>
       <ol className="priorities">
         <li>
           <span className="rank">1</span>
           <div>
-            <h3>Open WebRTC when the GPU is ready</h3>
+            <h3>Wait for the runner before opening WebRTC</h3>
             <p>
-              Poll for readiness during setup. Let players cancel or
-              retry, and give support one code to trace the visit.
+              Let players cancel or retry while the model loads. Give support a
+              trace for each visit.
             </p>
           </div>
           <span className="owner">WMA SDK</span>
@@ -62,10 +105,10 @@ function Decision() {
         <li>
           <span className="rank">2</span>
           <div>
-            <h3>Skip repeated work on the starting image</h3>
+            <h3>Ship prefill in the Matrix-Game example</h3>
             <p>
-              Ship the faster Matrix-Game adapter with a test that catches any
-              change to its output or steering.
+              Reuse the image encoder’s state. Check output quality and steering
+              on each release.
             </p>
           </div>
           <span className="owner">Inference + Examples</span>
@@ -73,10 +116,10 @@ function Decision() {
         <li>
           <span className="rank">3</span>
           <div>
-            <h3>Show when a warm GPU pays off</h3>
+            <h3>Show when to keep a GPU warm</h3>
             <p>
-              Use the customer’s own arrivals to compare idle settings, the bill
-              and the wait for a first frame.
+              Use real traffic to compare GPU cost and player wait times across
+              idle settings.
             </p>
           </div>
           <span className="owner">Serverless Analytics</span>
@@ -91,14 +134,12 @@ function Proof() {
     <>
       <Title>The first frame came 10 seconds sooner</Title>
       <p className="lead">
-        Matrix-Game encodes a photo and 1,436 blank frames. I reused the encoder
-        state once it stopped changing.
+        Matrix-Game encodes a photo followed by 1,436 blank frames. Prefill
+        reuses the encoder state once it repeats.
       </p>
       <div className="proof">
         <figure className="entry-chart">
-          <figcaption>
-            Median time from Enter to the first displayed frame
-          </figcaption>
+          <figcaption>From Enter to first frame · median</figcaption>
           <div className="bar-row">
             <span>Original</span>
             <div className="bar-axis">
@@ -121,20 +162,20 @@ function Proof() {
           </div>
         </figure>
         <aside className="result">
+          <p className="label">From keypress to screen · median</p>
           <strong className="numeral">
-            59<span>%</span>
+            1.09<span> s</span>
           </strong>
-          <p>shorter warm entry</p>
+          <p>with prefill, down from 1.10 s</p>
         </aside>
       </div>
       <p className="takeaway">
-        <b>Ship prefill in the Matrix-Game example.</b> Verify identical
-        conditioning values and measure steering on every release. A turn still
-        took 1.09 seconds to reach the screen.
+        Prefill cut the median wait by <b>59%</b> and started faster in all ten
+        pairs. Steering still took about a second.
       </p>
       <div className="references">
-        <span>10 matched pairs · 1 warm H100 · browser timing</span>
-        <LinkOut href="/benchmarks/release-pairs.json">Paired runs</LinkOut>
+        <span>10 images · both versions on the same warm H100</span>
+        <LinkOut href="/appendix/warm-starts/">Paired runs</LinkOut>
         <LinkOut href={github}>Code</LinkOut>
       </div>
     </>
@@ -146,29 +187,38 @@ function Sessions() {
     <>
       <Title>The proxy timed out before the GPU was ready</Title>
       <p className="lead">
-        On a cold start, my proxy waited for fal to answer. It quit while the
-        runner was still loading the model.
+        My proxy held the connection open while the model loaded. On the slower
+        of two cold starts, the request timed out.
       </p>
       <div className="diagnosis">
         <div>
-          <p className="label">Browser attempt</p>
+          <p className="label">Proxy timeout</p>
           <strong className="numeral">5m 03s</strong>
-          <h3>The proxy timed out</h3>
         </div>
         <div>
           <p className="label">Runner setup</p>
           <strong className="numeral">11m 47s</strong>
-          <h3>The runner finished setup</h3>
         </div>
       </div>
+      <figure className="recovery-test">
+        <figcaption>Cold-start recovery test</figcaption>
+        <ol>
+          <li>Cancel during setup</li>
+          <li>Re-enter</li>
+          <li>
+            See the first frame <b>117 s later</b>
+          </li>
+          <li>Steer</li>
+        </ol>
+      </figure>
       <p className="takeaway">
-        <b>I moved readiness ahead of WebRTC.</b> In a live test I cancelled
-        during setup, re-entered and steered. I’d ship this flow in the WMA
-        client and link each visit to its runner log.
+        The client now polls until the runner is ready, then opens WebRTC. A
+        player can retry while the GPU finishes setup.
       </p>
       <div className="references">
-        <LinkOut href="/benchmarks/cold-recovery.json">Recovery test</LinkOut>
-        <LinkOut href="/briefs/session-trace.md">
+        <LinkOut href="/appendix/evidence/">Cold-start timings</LinkOut>
+        <LinkOut href="/appendix/cold-starts/">Recovery test</LinkOut>
+        <LinkOut href="/appendix/session-trace/">
           Browser and runner trace
         </LinkOut>
       </div>
@@ -181,23 +231,21 @@ function Cost() {
     <>
       <Title>A warm GPU can cost less</Title>
       <p className="lead">
-        In this example, keeping the GPU on saves money if the next player
-        arrives in three minutes. At seven minutes, shutting it down sooner
-        costs less.
+        The cheaper idle setting depends on when the next player arrives.
       </p>
       <div className="cost-layout">
         <div className="unit-cost">
-          <p className="label">Measured · 20 visits</p>
+          <p className="label">Measured · 20 warm visits</p>
           <strong className="numeral">$0.154</strong>
           <h3>per playable minute</h3>
-          <p>
-            $0.6144 in GPU and CPU charges for 3.99 minutes of browser playback.
-          </p>
+          <p>$0.6144 in GPU and CPU usage for 3.99 minutes of play.</p>
         </div>
         <div className="policy">
-          <p className="label">Modeled · time between players</p>
+          <p className="label">Modeled · GPU cost between visits</p>
           <table>
-            <caption>Cost between visits</caption>
+            <caption className="sr-only">
+              GPU cost and runner state at the next arrival
+            </caption>
             <thead>
               <tr>
                 <th>Next arrival</th>
@@ -214,27 +262,36 @@ function Cost() {
             <tbody>
               <tr>
                 <th>After 3 min</th>
-                <td>$0.46</td>
-                <td className="better">$0.23</td>
+                <td>
+                  $0.46<small>Cold start</small>
+                </td>
+                <td className="better">
+                  $0.23<small>Warm</small>
+                </td>
               </tr>
               <tr>
                 <th>After 7 min</th>
-                <td className="better">$0.46</td>
-                <td>$0.76</td>
+                <td className="better">
+                  $0.46<small>Cold start</small>
+                </td>
+                <td>
+                  $0.76<small>Cold start</small>
+                </td>
               </tr>
             </tbody>
           </table>
-          <p>One H100 at $4.50/hr. Assumes a 307-second cold setup.</p>
+          <p>H100 at $4.50/hour. Each cold start adds 307 seconds of setup.</p>
         </div>
       </div>
       <p className="takeaway">
-        I’d add this comparison to <b>Serverless Usage</b>. Replay the
-        customer’s arrivals and show what each idle setting costs and how many
-        players wait too long.
+        In <b>Serverless Usage</b>, show cost per playable minute alongside the
+        share of visitors who get in on time.
       </p>
       <div className="references">
-        <LinkOut href="/benchmarks/cohort-cost.json">Metered charges</LinkOut>
-        <LinkOut href="/briefs/cohort-cost.md">Cost assumptions</LinkOut>
+        <LinkOut href="/appendix/serving-cost/">Metered charges</LinkOut>
+        <LinkOut href="/appendix/serving-cost/#sim-title">
+          Try the traffic simulation
+        </LinkOut>
       </div>
     </>
   );
@@ -251,7 +308,7 @@ function FollowOns() {
             Publish the SDK versions we tested, the three queue permissions and
             how to confirm the GPU shut down.
           </p>
-          <LinkOut href="/briefs/release-checks.md">Docs fixes</LinkOut>
+          <LinkOut href="/appendix/release-checks/">Docs fixes</LinkOut>
         </div>
         <div>
           <h3>Replay scenes that break</h3>
@@ -275,8 +332,8 @@ function FollowOns() {
               </figcaption>
             </figure>
           </div>
-          <LinkOut href="/benchmarks/moonlit-neutral-rgb.jpg">
-            Stationary camera, raw model output
+          <LinkOut href="/appendix/scene-quality/">
+            View the frame sequence
           </LinkOut>
         </div>
         <div>
@@ -285,7 +342,7 @@ function FollowOns() {
             Give studios a playable link and labs a private buyer trial. Use
             existing startup credits first.
           </p>
-          <LinkOut href="/briefs/partner-launch.md">
+          <LinkOut href="/appendix/partner-launch/">
             Distribution and credits
           </LinkOut>
         </div>
@@ -295,7 +352,7 @@ function FollowOns() {
             Turn an approved replay into a task with a reset and a reward. Train
             one policy and test it on new scenes.
           </p>
-          <LinkOut href="/briefs/replay-to-training.md">
+          <LinkOut href="/appendix/replay-to-training/">
             Training experiment
           </LinkOut>
         </div>
@@ -307,51 +364,95 @@ function FollowOns() {
 function Close() {
   return (
     <>
-      <Title>Can a partner ship the next release?</Title>
+      <Title>Manage the session from entry to exit</Title>
       <p className="lead">
-        I’d invite Lumen to try its own checkpoint, then repeat the test with
-        two other teams.
+        fal ran my model and connected the browser. I still had to build
+        recovery, test the first frame and calculate what a minute of play cost.
       </p>
-      <dl className="milestones">
-        <div>
-          <dt>Before invites</dt>
-          <dd>
-            <h3>Set the latency and cost targets</h3>
-            <p>
-              Measure the current stack. Agree on time to first frame, steering
-              delay and a spend limit.
-            </p>
-          </dd>
-        </div>
-        <div>
-          <dt>First players</dt>
-          <dd>
-            <h3>Open the waitlist</h3>
-            <p>
-              Review failed visits with the customer and match the bill to the
-              minutes people played.
-            </p>
-          </dd>
-        </div>
-        <div>
-          <dt>Next release</dt>
-          <dd>
-            <h3>Let the customer run the release</h3>
-            <p>
-              The customer’s engineers replay the failed scenes and deploy their
-              next checkpoint.
-            </p>
-          </dd>
-        </div>
-      </dl>
+      <div className="closing-results">
+        <section>
+          <h3>Time to first frame</h3>
+          <p className="closing-value">16.7s → 6.9s</p>
+          <p>
+            Measured on a warm H100. Prefill cut the median wait by 59%.
+            Steering still took 1.09 s.
+          </p>
+        </section>
+        <section>
+          <h3>Cold starts per 100 visits</h3>
+          <p className="closing-value">100 → 25</p>
+          <p>
+            Simulated with 75 short gaps between visits. A five-minute idle
+            timeout also saved $10.02 in GPU costs.
+          </p>
+        </section>
+      </div>
       <p className="takeaway">
-        I’d expand if <b>two of the first three teams</b> ship a second paid
-        release on their own and meet their latency and cost targets.
+        <b>Ship recovery in the WMA client first.</b> Make it the default when
+        more players reach a first turn on two models within the agreed latency
+        and cost limits.
+      </p>
+      <p className="adoption">
+        Then track whether studios ship their next paid checkpoint on fal.
       </p>
       <div className="references">
-        <LinkOut href="/agents.md">Implementation backlog</LinkOut>
-        <LinkOut href="/speaker-notes.md">Speaker notes</LinkOut>
-        <LinkOut href="/evidence.md">Evidence</LinkOut>
+        <LinkOut href="/appendix/serving-cost/#sim-title">
+          Change the simulated traffic
+        </LinkOut>
+        <LinkOut href="/appendix/implementation/">Rollout criteria</LinkOut>
+      </div>
+    </>
+  );
+}
+
+export function Appendix({
+  standalone = false,
+}: { standalone?: boolean } = {}) {
+  return (
+    <>
+      {standalone ? (
+        <h1 className="headline">Appendix</h1>
+      ) : (
+        <Title>Appendix</Title>
+      )}
+      <div className="appendix-index">
+        <section>
+          <h3>Experiments</h3>
+          <LinkOut href="/appendix/cold-starts/">
+            Cold starts and recovery
+          </LinkOut>
+          <LinkOut href="/appendix/warm-starts/">
+            Ten matched warm starts
+          </LinkOut>
+          <LinkOut href="/appendix/serving-cost/">
+            Serving costs and traffic simulation
+          </LinkOut>
+          <LinkOut href="/appendix/scene-quality/">
+            Moonlit lake frame study
+          </LinkOut>
+        </section>
+        <section>
+          <h3>Product decisions</h3>
+          <LinkOut href="/appendix/market/">Market comparison</LinkOut>
+          <LinkOut href="/appendix/implementation/">
+            Recommendations and rollout criteria
+          </LinkOut>
+          <LinkOut href="/appendix/evidence/">
+            Test methods and source data
+          </LinkOut>
+          <LinkOut href="/appendix/notes/">Speaker notes</LinkOut>
+        </section>
+      </div>
+      <div className="agent-file">
+        <div>
+          <h3>For coding agents</h3>
+          <p>
+            Implementation tasks, source files, test data and acceptance checks.
+          </p>
+        </div>
+        <a className="source" href="/agents.md">
+          agents.md
+        </a>
       </div>
     </>
   );
@@ -359,6 +460,7 @@ function Close() {
 
 export const chapters = [
   { id: "first-frame", title: "fal Serverless × WMA", Slide: Cover },
+  { id: "market", title: "Where fal can win", Slide: Market },
   { id: "decision", title: "What I’d ship first", Slide: Decision },
   {
     id: "readiness",
@@ -374,7 +476,8 @@ export const chapters = [
   { id: "follow-ups", title: "What else I’d change", Slide: FollowOns },
   {
     id: "handoff",
-    title: "Can a partner ship the next release?",
+    title: "Manage the session from entry to exit",
     Slide: Close,
   },
+  { id: "appendix", title: "Appendix", Slide: Appendix },
 ];

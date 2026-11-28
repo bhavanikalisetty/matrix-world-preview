@@ -216,15 +216,9 @@ export default function Presentation() {
             ))}
           </nav>
           <div className="support-links">
-            <a href="/agents.md" target="_blank" rel="noreferrer">
-              Implementation backlog
-            </a>
-            <a href="/speaker-notes.md" target="_blank" rel="noreferrer">
-              Speaker notes
-            </a>
-            <a href="/evidence.md" target="_blank" rel="noreferrer">
-              Sources
-            </a>
+            <a href="/appendix/implementation/">Implementation backlog</a>
+            <a href="/appendix/notes/">Speaker notes</a>
+            <a href="/appendix/evidence/">Sources</a>
           </div>
         </div>
       </dialog>

@@ -1,6 +1,6 @@
 # fal Serverless × WMA
 
-Seven slides with Bhavani Kalisetty’s recommendations for fal Product and Engineering. Next.js, React and TypeScript export static HTML, CSS, JavaScript, fonts and Markdown. It never contacts a GPU or requires a credential.
+Eight briefing slides and an appendix with Bhavani Kalisetty’s recommendations for fal Product and Engineering. Next.js, React and TypeScript export static slides and HTML reading pages. The appendix includes original Markdown and benchmark files for coding agents. It never contacts a GPU or requires a credential.
 
 ## Run
 
