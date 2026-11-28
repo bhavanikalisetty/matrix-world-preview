@@ -21,6 +21,9 @@ const keyMap: Record<string, string> = {
   ArrowDown: "look_down",
   ArrowRight: "look_right",
 };
+function isTilt(action: string) {
+  return action === "look_up" || action === "look_down";
+}
 const controls = [
   {
     name: "Move",
@@ -166,9 +169,7 @@ function Startup({
           {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
         </time>
       </div>
-      <p className="entry-hint">
-        You can steer once the first frame appears.
-      </p>
+      <p className="entry-hint">You can steer once the first frame appears.</p>
     </>
   );
 }
@@ -193,6 +194,7 @@ function App() {
     [checkingInvite, setCheckingInvite] = useState(false);
   const [elapsed, setElapsed] = useState(0),
     [held, setHeld] = useState<string[]>([]);
+  const [allowTilt, setAllowTilt] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [postcardSaved, setPostcardSaved] = useState(false);
   const stage = useRef<HTMLDivElement>(null),
@@ -309,12 +311,13 @@ function App() {
         e.ctrlKey ||
         e.altKey ||
         e.repeat ||
-        !keyMap[e.code]
+        !keyMap[e.code] ||
+        (!allowTilt && isTilt(keyMap[e.code]))
       )
         return;
       if (
         (e.target as HTMLElement).closest(
-          "input, select, textarea, [contenteditable=true]",
+          "input:not([type=checkbox]), select, textarea, [contenteditable=true]",
         )
       )
         return;
@@ -342,7 +345,7 @@ function App() {
       removeEventListener("blur", clearKeys);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [canMove]);
+  }, [canMove, allowTilt]);
   async function choose(file?: File) {
     if (!file || active) return;
     const id = ++serial.current;
@@ -521,7 +524,7 @@ function App() {
               tabIndex={0}
               aria-label={
                 canMove
-                  ? "World viewport. Use WASD to move and arrow keys to look."
+                  ? "World viewport. Use WASD to move and the left and right arrows to turn."
                   : "World viewport"
               }
             >
@@ -627,7 +630,11 @@ function App() {
               <Startup snapshot={snap} elapsed={elapsed} />
             ) : canMove ? (
               <>
-                <h2 id="setup-title" className="ready-heading" aria-live="polite">
+                <h2
+                  id="setup-title"
+                  className="ready-heading"
+                  aria-live="polite"
+                >
                   <i aria-hidden="true">✓</i>Ready to play
                 </h2>
                 <div className="controls">
@@ -649,6 +656,7 @@ function App() {
                               (held.includes(action) ? "held" : "")
                             }
                             aria-label={label}
+                            disabled={isTilt(action) && !allowTilt}
                             onPointerDown={(e) => {
                               e.preventDefault();
                               e.currentTarget.setPointerCapture(e.pointerId);
@@ -680,13 +688,29 @@ function App() {
                     </div>
                   ))}
                   <p className="control-help">
-                    Hold a key or an on-screen button.
+                    Hold W to walk forward. Hold ← or → to turn.
                   </p>
                 </div>
 
+                <label className="tilt-option">
+                  <input
+                    type="checkbox"
+                    checked={allowTilt}
+                    onChange={(e) => {
+                      clearKeys();
+                      setAllowTilt(e.target.checked);
+                    }}
+                  />
+                  Allow camera tilt
+                </label>
+                <p className="tilt-help">
+                  {allowTilt
+                    ? "Use ↑ or ↓ to tilt. If the sky turns black, look down or restart the world."
+                    : "Enable ↑ and ↓ to look above or below the horizon."}
+                </p>
                 <p className="world-limit">
-                  Each world generates up to 1,437 frames. Restart to explore
-                  again from this image.
+                  Each world lasts up to 1,437 frames, even when you stand
+                  still.
                 </p>
               </>
             ) : snap.phase === "closing" ? (
@@ -861,7 +885,7 @@ function App() {
                   ? "Control → frame on screen"
                   : (snap.settings?.debug ?? debug)
                     ? "Waiting for a marked input"
-                    : "Enable input marking before entry",
+                    : "Turn on Measure input delay before entry",
               ],
             ].map(([label, value, note]) => (
               <div key={label}>

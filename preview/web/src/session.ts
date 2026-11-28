@@ -485,16 +485,25 @@ export class WorldSession {
         : now;
       if (!document.hidden && this.state.configured && !a.pendingReset) {
         let valid = true;
-        if (a.pixel && video.videoWidth >= 192) {
-          a.pixel.drawImage(video, 0, 5, 192, 1, 0, 0, 192, 1);
-          const marker = readMarker(a.pixel.getImageData(0, 0, 192, 1).data);
+        // Only the first frame of a generation and pending inputs need a pixel readback.
+        if (a.pixel && (!this.state.hasVideo || a.inputs.size > 0)) {
+          let marker: ReturnType<typeof readMarker> = null;
+          if (video.videoWidth >= 192) {
+            a.pixel.drawImage(video, 0, 5, 192, 1, 0, 0, 192, 1);
+            marker = readMarker(a.pixel.getImageData(0, 0, 192, 1).data);
+          }
           valid =
             !!marker &&
             a.generation !== null &&
             marker.generation === (a.generation & 15);
           if (valid && marker && a.inputs.has(marker.sequence)) {
             const delay = timestamp - a.inputs.get(marker.sequence)!;
-            a.inputs.delete(marker.sequence);
+            // A sampled command can supersede earlier commands between two chunks.
+            // Map insertion order also holds across the 16-bit wire sequence wrap.
+            for (const pending of a.inputs.keys()) {
+              a.inputs.delete(pending);
+              if (pending === marker.sequence) break;
+            }
             if (delay >= 0) {
               this.update({ latency: delay });
               this.log(

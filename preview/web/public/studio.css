@@ -1222,6 +1222,29 @@ details[open] .toggle {
   max-width: none;
   margin: 0;
 }
+.tilt-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 550;
+  font-size: 0.89rem;
+  cursor: pointer;
+}
+.tilt-option input {
+  accent-color: var(--ink);
+  margin: 0;
+}
+.tilt-help {
+  margin: 0.35rem 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.key:disabled {
+  color: var(--muted);
+  background: var(--panel);
+  opacity: 0.55;
+  cursor: default;
+}
 .world-limit {
   border-top: 1px solid var(--line);
   padding-top: 0.9rem;

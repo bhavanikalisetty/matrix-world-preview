@@ -1,0 +1,537 @@
+{
+  "upstreamCommit": "c7a88bfc039cd97695082484986e95b962390676",
+  "weightsRevision": "08c42d1a99e57e79df60a964bb815618cdf460f8",
+  "referenceAppCommit": "05862a6",
+  "output": "raw RGB, 640 x 352 uint8; no WebRTC, overlay or browser",
+  "gpu": "H100, one world per runner",
+  "darkBandDefinition": "Maximum contiguous rows in a frame with at least 95% of pixels at or below 24 in all three RGB channels. The 75% measure uses the same RGB cutoff.",
+  "chunkHashes": {
+    "pine-up vs pine-eager-up": {
+      "identicalChunks": 30,
+      "comparedChunks": 30,
+      "identicalFrames": 357
+    },
+    "pine-eager-up vs pine-upstream": {
+      "identicalChunks": 12,
+      "comparedChunks": 12,
+      "identicalFrames": 141
+    },
+    "road-up vs road-eager-up": {
+      "identicalChunks": 30,
+      "comparedChunks": 30,
+      "identicalFrames": 357
+    }
+  },
+  "cases": {
+    "pine-050-held": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.05,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 285,
+      "peakDarkRows": 352,
+      "peakDarkRows75": 352
+    },
+    "pine-060-limited": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 2,
+      "pulseEvery": 1,
+      "frames": 165,
+      "peakDarkRows": 20,
+      "peakDarkRows75": 35
+    },
+    "pine-075-held": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.075,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 285,
+      "peakDarkRows": 352,
+      "peakDarkRows75": 352
+    },
+    "pine-075-limited": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.075,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 165,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "pine-down": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": -0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 352
+    },
+    "pine-eager-up": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "eager",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 352,
+      "peakDarkRows75": 352
+    },
+    "pine-eighth-bounded": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.0125,
+      "firstPitchChunk": 2,
+      "holdChunks": 3,
+      "pulseEvery": 1,
+      "frames": 213,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 2
+    },
+    "pine-pulsed": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 4,
+      "frames": 357,
+      "peakDarkRows": 352,
+      "peakDarkRows75": 352
+    },
+    "pine-quarter": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.025,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 1
+    },
+    "pine-s42-one-060": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "pine-s42-one-100": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 62,
+      "peakDarkRows75": 65
+    },
+    "pine-s7-one-000": {
+      "scene": 4,
+      "seed": 7,
+      "mode": "prefill",
+      "pitch": 0.0,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "pine-s7-one-060": {
+      "scene": 4,
+      "seed": 7,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "pine-s9472-one-000": {
+      "scene": 4,
+      "seed": 9472,
+      "mode": "prefill",
+      "pitch": 0.0,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "pine-s9472-one-060": {
+      "scene": 4,
+      "seed": 9472,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "pine-short": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 2,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 151,
+      "peakDarkRows75": 159
+    },
+    "pine-still": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.0,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 1
+    },
+    "pine-up": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 352,
+      "peakDarkRows75": 352
+    },
+    "pine-upstream": {
+      "scene": 4,
+      "seed": 42,
+      "mode": "upstream",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 294,
+      "peakDarkRows75": 347
+    },
+    "road-060-limited": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 2,
+      "pulseEvery": 1,
+      "frames": 165,
+      "peakDarkRows": 58,
+      "peakDarkRows75": 60
+    },
+    "road-075-limited": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.075,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 165,
+      "peakDarkRows": 6,
+      "peakDarkRows75": 37
+    },
+    "road-eager-up": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "eager",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 352,
+      "peakDarkRows75": 352
+    },
+    "road-quarter": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.025,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 213,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "road-s42-one-060": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "road-s42-one-100": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 31,
+      "peakDarkRows75": 38
+    },
+    "road-s7-one-000": {
+      "scene": 6,
+      "seed": 7,
+      "mode": "prefill",
+      "pitch": 0.0,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "road-s7-one-060": {
+      "scene": 6,
+      "seed": 7,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "road-s9472-one-000": {
+      "scene": 6,
+      "seed": 9472,
+      "mode": "prefill",
+      "pitch": 0.0,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "road-s9472-one-060": {
+      "scene": 6,
+      "seed": 9472,
+      "mode": "prefill",
+      "pitch": 0.06,
+      "firstPitchChunk": 2,
+      "holdChunks": 1,
+      "pulseEvery": 1,
+      "frames": 141,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "road-still": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.0,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 0,
+      "peakDarkRows75": 0
+    },
+    "road-up": {
+      "scene": 6,
+      "seed": 42,
+      "mode": "prefill",
+      "pitch": 0.1,
+      "firstPitchChunk": 2,
+      "holdChunks": 18,
+      "pulseEvery": 1,
+      "frames": 357,
+      "peakDarkRows": 352,
+      "peakDarkRows75": 352
+    }
+  },
+  "motionMethod": "Forward/backward-filtered Lucas-Kanade scene tracks with a RANSAC partial affine fit. Downward shift of image center on 320 x 176 JPEG versus matched neutral. This is an optical estimate, not camera angle.",
+  "boundedPitchDisplacement": {
+    "pine-s42-one-060": [
+      {
+        "chunk": 4,
+        "downwardThumbnailPixels": 14.5,
+        "ransacInliers": 92
+      },
+      {
+        "chunk": 7,
+        "downwardThumbnailPixels": 15.0,
+        "ransacInliers": 89
+      }
+    ],
+    "pine-s7-one-060": [
+      {
+        "chunk": 4,
+        "downwardThumbnailPixels": 12.7,
+        "ransacInliers": 80
+      },
+      {
+        "chunk": 7,
+        "downwardThumbnailPixels": 12.7,
+        "ransacInliers": 78
+      }
+    ],
+    "pine-s9472-one-060": [
+      {
+        "chunk": 4,
+        "downwardThumbnailPixels": 14.8,
+        "ransacInliers": 91
+      },
+      {
+        "chunk": 7,
+        "downwardThumbnailPixels": 14.7,
+        "ransacInliers": 80
+      }
+    ],
+    "road-s42-one-060": [
+      {
+        "chunk": 4,
+        "downwardThumbnailPixels": 15.5,
+        "ransacInliers": 70
+      },
+      {
+        "chunk": 7,
+        "downwardThumbnailPixels": 15.9,
+        "ransacInliers": 51
+      }
+    ],
+    "road-s7-one-060": [
+      {
+        "chunk": 4,
+        "downwardThumbnailPixels": 13.7,
+        "ransacInliers": 91
+      },
+      {
+        "chunk": 7,
+        "downwardThumbnailPixels": 14.1,
+        "ransacInliers": 82
+      }
+    ],
+    "road-s9472-one-060": [
+      {
+        "chunk": 4,
+        "downwardThumbnailPixels": 15.4,
+        "ransacInliers": 80
+      },
+      {
+        "chunk": 7,
+        "downwardThumbnailPixels": 15.6,
+        "ransacInliers": 76
+      }
+    ]
+  },
+  "markerTiming": {
+    "cpu": "unknown",
+    "python": "3.12.4",
+    "numpy": "2.2.6",
+    "frames_per_arm_per_layout": 20000,
+    "layouts": {
+      "decoder_planar_9": {
+        "frame_strides_bytes": [
+          640,
+          1,
+          2027520
+        ],
+        "reference": {
+          "p50_us": 0.113,
+          "p95_us": 0.121,
+          "p99_us": 0.149
+        },
+        "mark": {
+          "p50_us": 20.436,
+          "p95_us": 36.66,
+          "p99_us": 40.973
+        },
+        "median_increment_us": 20.323
+      },
+      "decoder_planar_12": {
+        "frame_strides_bytes": [
+          640,
+          1,
+          2703360
+        ],
+        "reference": {
+          "p50_us": 0.111,
+          "p95_us": 0.159,
+          "p99_us": 0.208
+        },
+        "mark": {
+          "p50_us": 20.284,
+          "p95_us": 20.926,
+          "p99_us": 33.009
+        },
+        "median_increment_us": 20.173
+      },
+      "packed_rgb": {
+        "frame_strides_bytes": [
+          1920,
+          3,
+          1
+        ],
+        "reference": {
+          "p50_us": 0.111,
+          "p95_us": 0.131,
+          "p99_us": 0.152
+        },
+        "mark": {
+          "p50_us": 16.683,
+          "p95_us": 17.077,
+          "p99_us": 27.716
+        },
+        "median_increment_us": 16.572
+      }
+    }
+  },
+  "markerMethod": "CPU microbenchmark on private H100 host. Exact production Python function. A rotating 9/12-frame ring and matched Python no-op, balanced block order; per-call monotonic timings. Byte strides reported in each layout. Excludes video encoding, network and browser readback."
+}
