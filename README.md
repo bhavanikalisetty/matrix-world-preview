@@ -2,9 +2,9 @@
 
 Bring a photo, step inside it, and steer the scene. This fork deploys Matrix-Game 2.0 as a private fal WMA app. The browser uses React, TypeScript and WebRTC. The model runs in Python on fal.
 
-[Open World Preview](https://world-preview-lab.vercel.app) · [Read the product recommendations](https://world-preview-fieldnotes.vercel.app) · [Deploy and run the demo](preview/README.md) · [Reproduce the browser benchmark](preview/tests/BROWSER-BENCH.md)
+[Open World Preview](https://world-preview-lab.vercel.app) · [Read the product recommendations](https://fal-serverless-wma-recs.vercel.app) · [Deploy and run the demo](preview/README.md) · [Reproduce the browser benchmark](preview/tests/BROWSER-BENCH.md)
 
-The demo requires an invite to start a GPU session. The deck, speaker notes, measurements and implementation backlog are open to read.
+The demo requires an invite to start a GPU session. The deck, measurements and implementation backlog are open to read.
 
 ## What changed
 
@@ -26,6 +26,6 @@ On one ready H100, ten matched image uploads took a median 16.70 seconds to reac
 | Fixed-seed action and GPU comparison | [Evaluation](fal_demos/video/wma/matrix_evaluation.py) |
 | Admission, cancellation and signaling | [CPU service](preview/admission.py) and [Vercel gateway](preview/api/gateway.mjs) |
 | Browser, controls and presentation metrics | [React client](preview/web/README.md) |
-| Field notes, speaker notes and engineering briefs | [Presentation](review/README.md) |
+| Product recommendations and engineering briefs | [Presentation](review/README.md) |
 
 The [stock revision](https://github.com/fal-ai-community/fal-demos/tree/ce5c9b07cff5d5753e33cbb1ccd2e6561b8c3514) supplies the model example. This fork preserves the other demos and their [original guide](UPSTREAM-README.md).

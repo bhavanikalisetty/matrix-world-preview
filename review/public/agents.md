@@ -2,7 +2,7 @@
 
 Each recommendation below has a suggested owner, a starting point in the code and an acceptance check. The public example is the reference implementation. Start by checking the current fal SDK and platform behavior against the pinned versions in the evidence. Platform changes belong in their owning repositories.
 
-[Recommendations](https://world-preview-fieldnotes.vercel.app/#decision) · [Public source](https://github.com/bhavanikalisetty/matrix-world-preview) · [Measurements and sources](./evidence.md)
+[Recommendations](https://fal-serverless-wma-recs.vercel.app/#decision) · [Public source](https://github.com/bhavanikalisetty/matrix-world-preview) · [Measurements and sources](./evidence.md)
 
 ## Work in this order
 
@@ -56,6 +56,12 @@ For a first pilot, have a robotics lab supply a simulated grasp, the actions its
 | European player cohort | Confirm the partner’s region, data processing requirements and fal placement capabilities | Regional first frame, steering response, relay route, failures and export permissions. Make a launch commitment only after a regional test. |
 | Headless environment and policy training | A partner-approved reward, resettable task, permissioned fixtures and a separate budget | Compare held-out task success, cost per successful rollout and impact on live play. [Compute pilot and stop criteria](./briefs/replay-to-training.md) |
 
+## Validate the launch goal
+
+The goal is for a researcher to deploy a model in seconds and be ready to serve millions of users. Time a deployment from model submission until an external client receives valid output. Record any advance packaging or warm capacity the test uses. To qualify the audience size, specify concurrent sessions, arrivals, regions and session length, then verify startup success, response time and cost at that load. The Matrix-Game trial measured one model at small scale.
+
+Ship a default retry or fallback only after a second model passes the same failure test. Model teams can opt their sessions into private evals and RL training. Reuse the operational fix across WMA and keep each team’s training data within its project.
+
 ## Decide whether to make recovery the WMA default
 
 WMA SDK owns an opt-in version of the reference client. Test it against the current client on Matrix-Game and a second world model. Match app revision, runner state, region and traffic within each model. Set the minimum worthwhile improvement, warm first-frame limit and cost ceiling before collecting results. Keep all intended visits in the denominator. A retry belongs to the same visit. Report cold first-turn success with counts and uncertainty, warm first-frame latency, GPU cost per playable minute, and GPU usage after cancel. Verify seat release by admitting the next visit. Investigate missing telemetry separately.
@@ -64,7 +70,7 @@ Expand when both models show the agreed improvement and stay within limits. Fix 
 
 ## Market comparison and traffic simulation
 
-Use the [market brief](./briefs/market-position.md) for alternative products and sources. The [capacity simulation](https://world-preview-fieldnotes.vercel.app/appendix/serving-cost/#sim-title) models 100 sequential one-minute visits with 180s or 420s between visits. Reproduce its inputs in `review/components/CapacitySimulation.tsx`. Hold 306.88s setup and $0.00125 per GPU-second constant. With 75 short gaps, verify $53.36 against $43.34 and 100 against 25 cold starts. Test both endpoints and the policy crossover between 56 and 57 short gaps. Market share, customer conversion and retention need field data.
+Use the [market brief](./briefs/market-position.md) for alternative products and sources. The [capacity simulation](https://fal-serverless-wma-recs.vercel.app/appendix/serving-cost/#sim-title) models 100 sequential one-minute visits with 180s or 420s between visits. Reproduce its inputs in `review/components/CapacitySimulation.tsx`. Hold 306.88s setup and $0.00125 per GPU-second constant. With 75 short gaps, verify $53.36 against $43.34 and 100 against 25 cold starts. Test both endpoints and the policy crossover between 56 and 57 short gaps. Market share, customer conversion and retention need field data.
 
 ## Sources for program and platform claims
 

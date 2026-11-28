@@ -1224,7 +1224,8 @@ dialog nav a span {
   container-type: inline-size;
 }
 .slide-handoff .headline {
-  font-size: min(7.3cqi, 74px);
+  margin-top: 10px;
+  font-size: clamp(24px, 5.05cqi, 74px);
 }
 .release-handoff {
   display: grid;

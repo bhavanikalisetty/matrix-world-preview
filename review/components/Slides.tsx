@@ -99,6 +99,9 @@ function Market() {
         <LinkOut href="/appendix/market/">
           Compare platforms and sources
         </LinkOut>
+        <LinkOut href="https://fal.ai/case-studies/dream-labs">
+          fal’s Dream Labs case study
+        </LinkOut>
       </div>
     </>
   );
@@ -372,22 +375,24 @@ function FollowOns() {
 function Close() {
   return (
     <>
-      <Title>Serve and test world models</Title>
+      <p className="label">The goal for WMA</p>
+      <Title>From research to millions&nbsp;of&nbsp;users in seconds</Title>
       <div className="release-handoff">
         <section>
           <h3>What model teams bring</h3>
-          <p>The model and the task</p>
+          <p>Their world model</p>
           <div>
-            A robotics lab defines how a simulated arm can move and what counts
-            as a successful grasp.
+            WMA already runs it on fal and connects it to an app or a robot.
+            The team chooses which sessions to use to improve its next model.
           </div>
         </section>
         <section>
-          <h3>What fal should provide</h3>
-          <p>A managed session API</p>
+          <h3>What fal should manage</h3>
+          <p>Serving and training</p>
           <div>
-            Stream results to an app or repeat the task from code. fal enforces
-            action limits and reports latency, failures and cost per run.
+            Generate a demo, scale inference and handle retries and fallbacks.
+            Track latency and cost. Turn selected sessions into evals and RL
+            environments for the next training run on fal Compute.
           </div>
         </section>
       </div>
@@ -476,7 +481,7 @@ export const chapters = [
   },
   {
     id: "handoff",
-    title: "Serve and test world models",
+    title: "From research to millions of users in seconds",
     Slide: Close,
   },
   { id: "appendix", title: "Appendix", Slide: Appendix },
