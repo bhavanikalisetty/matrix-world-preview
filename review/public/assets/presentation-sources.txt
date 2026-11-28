@@ -1,0 +1,4 @@
+Geist Sans and Geist Pixel Square: Vercel, https://github.com/vercel/geist-font. See GEIST-LICENSE.txt and geist-pixel-license.txt.
+fal wordmark: https://fal.ai/wma. fal retains its trademark.
+Pine heath cover image: SkyworkAI Matrix-Game 2.0, demo_images/universal/0004.png, revision c7a88bfc039cd97695082484986e95b962390676. See MATRIX-LICENSE.txt.
+Moonlit lake frames 9 and 165: captured from the project's raw RGB experiment on the bundled scene 12, noise seed 42, zero actions. Sources and per-chunk hashes: /benchmarks/moonlit-controls.json.

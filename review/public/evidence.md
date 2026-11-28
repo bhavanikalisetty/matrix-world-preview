@@ -1,6 +1,6 @@
 # Evidence and source notes
 
-November 27, 2026. These measurements cover stock Matrix-Game and the candidate adapters on a private fal account. The deck distinguishes observed runs, cost illustrations and proposed platform changes.
+November 27, 2026. These measurements cover stock Matrix-Game and the candidate adapters on a private fal account. The recommendations draw on these runs. The credit experiment and policy training have not been tested.
 
 ## Stock configuration
 
@@ -120,7 +120,7 @@ In a controlled browser test of the preview admission service, removing a fixed 
 - [Serverless app analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics), [Serverless usage API](https://fal.ai/docs/platform-apis/v1/serverless/usage), [billing](https://fal.ai/docs/documentation/serverless/pricing) and [scaling](https://fal.ai/docs/documentation/deployment/scale-your-application).
 - [World model deployment tutorial](https://fal.ai/docs/examples/video-generation/deploy-realtime-world-model) and [pinned fal example](https://github.com/fal-ai-community/fal-demos/blob/ce5c9b07cff5d5753e33cbb1ccd2e6561b8c3514/fal_demos/video/wma/matrix_game.py).
 - [Upstream conditioning slice](https://github.com/SkyworkAI/Matrix-Game/blob/c7a88bfc039cd97695082484986e95b962390676/Matrix-Game-2/pipeline/causal_inference.py#L75) and [causal VAE](https://github.com/SkyworkAI/Matrix-Game/blob/c7a88bfc039cd97695082484986e95b962390676/Matrix-Game-2/wan/vae/wanx_vae_src/vae.py#L533).
-- The fal wordmark comes from the official WMA page. Public Sans and Chivo Mono ship under the SIL Open Font License. Local copies of each license are in assets/.
+- The fal wordmark comes from the official WMA page. The presentation uses Geist and Geist Pixel Square under the SIL Open Font License. Local license copies ship in assets/.
 
 ## Posted cost for the measured release window
 

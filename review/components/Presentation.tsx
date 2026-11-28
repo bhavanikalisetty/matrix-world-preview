@@ -1,32 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  chapters,
-  Cover,
-  ColdStart,
-  SetupProfile,
-  Playback,
-  Readiness,
-  Economics,
-  Memory,
-  BrowserTrial,
-  Docs,
-  Handoff,
-} from "./Slides";
+import { chapters } from "./Slides";
 
-const slides = [
-  Cover,
-  ColdStart,
-  SetupProfile,
-  Playback,
-  Readiness,
-  Economics,
-  Memory,
-  BrowserTrial,
-  Docs,
-  Handoff,
-];
+// Keep earlier evidence links useful from the earlier technical review.
+const earlierSlides: Record<string, string> = {
+  "cold-start": "readiness",
+  "setup-profile": "browser-trial",
+  playback: "readiness",
+  memory: "browser-trial",
+  cost: "economics",
+  docs: "follow-ups",
+  distribution: "follow-ups",
+  replay: "follow-ups",
+  training: "follow-ups",
+};
 
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return <span aria-hidden="true" className={"chevron " + direction} />;
@@ -42,8 +30,9 @@ export default function Presentation() {
 
   useEffect(() => {
     const update = () => {
+      const hash = window.location.hash.slice(1);
       const index = chapters.findIndex(
-        (item) => item.id === window.location.hash.slice(1),
+        (item) => item.id === (earlierSlides[hash] ?? hash),
       );
       setActive(index < 0 ? 0 : index);
     };
@@ -122,6 +111,7 @@ export default function Presentation() {
       <header className="app-header">
         <div className="masthead">
           <img src="/assets/fal.svg" width="49" height="20" alt="fal" />
+          {active > 0 && <span className="product-name">Serverless × WMA</span>}
         </div>
         <div className="header-controls">
           <button
@@ -146,7 +136,7 @@ export default function Presentation() {
         </div>
       </header>
       <main className="stage" ref={stage} id="slides" aria-label="Presentation">
-        {slides.map((Slide, index) => (
+        {chapters.map(({ Slide }, index) => (
           <section
             key={chapters[index].id}
             className={
@@ -163,6 +153,7 @@ export default function Presentation() {
       </main>
       <footer className="app-footer">
         <div className="position">
+          {active === 0 && <span className="byline">Bhavani Kalisetty</span>}
           <span className="counter">
             {String(active + 1).padStart(2, "0")} <i>/</i>{" "}
             {String(chapters.length).padStart(2, "0")}
@@ -225,6 +216,9 @@ export default function Presentation() {
             ))}
           </nav>
           <div className="support-links">
+            <a href="/agents.md" target="_blank" rel="noreferrer">
+              Implementation backlog
+            </a>
             <a href="/speaker-notes.md" target="_blank" rel="noreferrer">
               Speaker notes
             </a>

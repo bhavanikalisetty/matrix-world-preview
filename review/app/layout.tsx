@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "The first playable frame",
+  title: "fal Serverless × WMA | Product recommendations",
   description:
-    "A product review of fal Serverless and World Model Accelerator, with browser measurements, launch economics and implementation briefs.",
+    "Bhavani Kalisetty’s recommendations for fal Serverless and WMA after deploying and testing Matrix-Game.",
   icons: { icon: { url: "/assets/fal.svg", type: "image/svg+xml" } },
 };
 

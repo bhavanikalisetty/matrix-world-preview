@@ -1,6 +1,6 @@
-# The first playable frame
+# fal Serverless × WMA
 
-A browser presentation for the fal Serverless and WMA teams. Next.js, React and TypeScript export static HTML, CSS, JavaScript, fonts and Markdown. It never contacts a GPU or requires a credential.
+Seven slides with Bhavani Kalisetty’s recommendations for fal Product and Engineering. Next.js, React and TypeScript export static HTML, CSS, JavaScript, fonts and Markdown. It never contacts a GPU or requires a credential.
 
 ## Run
 
@@ -17,8 +17,8 @@ For development run `npm run dev`. On Vercel, select `review` as the Root Direct
 
 ## Present
 
-Use the previous and next buttons, arrow keys, Page Up / Page Down, Home or End. Use Contents to jump to a named slide. The hash in the address bar is a link to the current slide. Press F for full screen where the browser allows it. In the cost calculator, use the arrow keys inside its radio group to change the arrival gap. Browser print includes every slide.
+Use the previous and next buttons, arrow keys, Page Up / Page Down, Home or End. Use Contents to jump to a named slide. The hash in the address bar is a link to the current slide. Press F for full screen where the browser allows it. Browser print includes every slide.
 
-[Speaker notes](public/speaker-notes.md) · [Measurements and sources](public/evidence.md) · [Engineering briefs](public/briefs/)
+[Speaker notes](public/speaker-notes.md) · [Measurements and sources](public/evidence.md) · [Implementation backlog](public/agents.md)
 
-The original fal mark identifies the platform under review. The deck uses locally bundled Public Sans and Chivo Mono. Their SIL licenses ship in `public/assets/`.
+The original fal mark identifies the platform under review. The deck uses locally bundled Geist Sans and Geist Pixel Square. Their SIL licenses ship in `public/assets/`. The cover uses a bundled Matrix-Game starting image and the replay slide uses raw frames from the documented Moonlit trial. The Matrix-Game license ships alongside the images.

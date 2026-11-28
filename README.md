@@ -2,9 +2,9 @@
 
 Bring a photo, step inside it, and steer the scene. This fork deploys Matrix-Game 2.0 as a private fal WMA app. The browser uses React, TypeScript and WebRTC. The model runs in Python on fal.
 
-[Open World Preview](https://world-preview-lab.vercel.app) · [See the field notes](https://world-preview-fieldnotes.vercel.app) · [Deploy and run the demo](preview/README.md) · [Reproduce the browser benchmark](preview/tests/BROWSER-BENCH.md)
+[Open World Preview](https://world-preview-lab.vercel.app) · [Read the product recommendations](https://world-preview-fieldnotes.vercel.app) · [Deploy and run the demo](preview/README.md) · [Reproduce the browser benchmark](preview/tests/BROWSER-BENCH.md)
 
-The demo requires an invite to start a GPU session. The field notes, speaker notes, measurements and engineering briefs are open to read.
+The demo requires an invite to start a GPU session. The deck, speaker notes, measurements and implementation backlog are open to read.
 
 ## What changed
 
