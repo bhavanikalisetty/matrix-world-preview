@@ -1,0 +1,9 @@
+Scene artwork: SkyworkAI and contributors, Matrix-Game-2/demo_images/universal.
+Revision c7a88bfc039cd97695082484986e95b962390676
+https://github.com/SkyworkAI/Matrix-Game/tree/c7a88bfc039cd97695082484986e95b962390676/Matrix-Game-2/demo_images/universal
+pine-heath.jpg: 0004.png; moonlake.jpg: 0012.png; autumn-road.jpg: 0006.png.
+The JPEG previews and WebP thumbnails use the same centered 640:352 crop as the model. See MATRIX-LICENSE.txt.
+World Preview mark: original. fal is the hosting platform.
+Geist Latin variable font: https://github.com/vercel/geist-font, served locally from @fontsource-variable/geist 5.3.0. See GEIST-LICENSE.txt.
+fal wordmark: official WMA page https://fal.ai/wma. fal retains its trademark.
+Chivo Mono: SIL Open Font License. See CHIVO-LICENSE.txt.

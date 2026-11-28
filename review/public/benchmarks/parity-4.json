@@ -1,0 +1,58 @@
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "torch": "2.6.0+cu124",
+  "dtype": "torch.bfloat16",
+  "horizon": 360,
+  "block": 3,
+  "eager_full": {
+    "seconds": 10.8753,
+    "baseline_allocated_mib": 7443.4,
+    "peak_allocated_mib": 14927.6,
+    "peak_above_baseline_mib": 7484.2,
+    "peak_reserved_mib": 16872.0
+  },
+  "progressive_first_block": {
+    "seconds": 0.0667,
+    "baseline_allocated_mib": 7443.4,
+    "peak_allocated_mib": 9346.8,
+    "peak_above_baseline_mib": 1903.4,
+    "peak_reserved_mib": 16872.0
+  },
+  "progressive_full": {
+    "seconds": 0.9224,
+    "baseline_allocated_mib": 7443.4,
+    "peak_allocated_mib": 9597.3,
+    "peak_above_baseline_mib": 2153.9,
+    "peak_reserved_mib": 16872.0
+  },
+  "fixed_point_at_latent": 32,
+  "max_abs_error": 0.0,
+  "mean_abs_error": 0.0,
+  "outside_tolerance": 0,
+  "elements": 20275200,
+  "atol": 0.016,
+  "rtol": 0.016,
+  "passed": true,
+  "blocks": {
+    "first": {
+      "start_latent": 0,
+      "max_abs_error": 0.0
+    },
+    "middle": {
+      "start_latent": 180,
+      "max_abs_error": 0.0
+    },
+    "last": {
+      "start_latent": 357,
+      "max_abs_error": 0.0
+    }
+  },
+  "setup_ms": {
+    "upstream_code": 322.8,
+    "weight_files": 3629.7,
+    "imports_and_config": 43579.6,
+    "generator_and_decoder": 40770.0,
+    "image_encoder_and_clip": 50733.9,
+    "first_chunk_warmup": 22892.2
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "framework": null,
+  "installCommand": "npm --prefix web ci",
+  "buildCommand": "npm --prefix web run build",
+  "outputDirectory": "web/public",
+  "functions": { "api/gateway.mjs": { "maxDuration": 90 } },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/gateway?route=:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=()" }
+      ]
+    }
+  ]
+}

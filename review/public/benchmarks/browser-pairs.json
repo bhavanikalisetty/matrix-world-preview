@@ -1,0 +1,864 @@
+{
+  "settings": {
+    "version": 1,
+    "target": "https://world-preview-lab.vercel.app/",
+    "pairs": 10,
+    "seconds": 12,
+    "relay": false,
+    "headless": true,
+    "controlCheck": true
+  },
+  "runs": [
+    {
+      "pair": 0,
+      "mode": "eager",
+      "noiseSeed": 16001,
+      "ok": true,
+      "fixtureHash": "8c240282e693e6a1",
+      "firstFrameMs": 19218.6,
+      "controlVerified": true,
+      "inputToDisplayMs": 837,
+      "latestMarkedInputMs": 1527.9,
+      "wmaToFirstFrameMs": 16114.6,
+      "observedFrames": 202,
+      "presentedFps": 16.6,
+      "longestGapMs": 633.3,
+      "gapsOver500ms": 1,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.7,
+      "readinessWaitMs": 2605,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 18552,
+          "measurement": "11.04 s \u00b7 7564 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 19186,
+          "measurement": "632 ms \u00b7 8583 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25949,
+          "measurement": "670 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 0,
+      "mode": "progressive",
+      "noiseSeed": 16001,
+      "ok": true,
+      "fixtureHash": "8c240282e693e6a1",
+      "firstFrameMs": 8483.4,
+      "controlVerified": true,
+      "inputToDisplayMs": 1190,
+      "latestMarkedInputMs": 1398.3,
+      "wmaToFirstFrameMs": 5299.4,
+      "observedFrames": 184,
+      "presentedFps": 15.26,
+      "longestGapMs": 483.4,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.79,
+      "readinessWaitMs": 2400,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7890,
+          "measurement": "123 ms \u00b7 8172 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 8445,
+          "measurement": "620 ms \u00b7 9191 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15852,
+          "measurement": "741 ms \u00b7 8578 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 1,
+      "mode": "progressive",
+      "noiseSeed": 16002,
+      "ok": true,
+      "fixtureHash": "c9a80a915e3b97c0",
+      "firstFrameMs": 8244.8,
+      "controlVerified": true,
+      "inputToDisplayMs": 1150,
+      "latestMarkedInputMs": 1377.8,
+      "wmaToFirstFrameMs": 5250.8,
+      "observedFrames": 187,
+      "presentedFps": 15.5,
+      "longestGapMs": 433.3,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 3.2,
+      "readinessWaitMs": 2541,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7529,
+          "measurement": "122 ms \u00b7 8176 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 8241,
+          "measurement": "630 ms \u00b7 9193 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15576,
+          "measurement": "729 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 1,
+      "mode": "eager",
+      "noiseSeed": 16002,
+      "ok": true,
+      "fixtureHash": "c9a80a915e3b97c0",
+      "firstFrameMs": 18726.2,
+      "controlVerified": true,
+      "inputToDisplayMs": 1090,
+      "latestMarkedInputMs": 1061.6,
+      "wmaToFirstFrameMs": 15870.2,
+      "observedFrames": 199,
+      "presentedFps": 16.5,
+      "longestGapMs": 433.3,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 3.2,
+      "readinessWaitMs": 2378,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 18059,
+          "measurement": "10.88 s \u00b7 7563 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18707,
+          "measurement": "649 ms \u00b7 8581 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25536,
+          "measurement": "676 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "mode": "eager",
+      "noiseSeed": 16003,
+      "ok": true,
+      "fixtureHash": "6d7d4b0232b24ba3",
+      "firstFrameMs": 18584.7,
+      "controlVerified": true,
+      "inputToDisplayMs": 1090,
+      "latestMarkedInputMs": 1033.3,
+      "wmaToFirstFrameMs": 15841.7,
+      "observedFrames": 198,
+      "presentedFps": 16.43,
+      "longestGapMs": 400,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.97,
+      "firstFrameSeedLumaMae": 8.79,
+      "readinessWaitMs": 2375,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 17869,
+          "measurement": "10.89 s \u00b7 7562 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18579,
+          "measurement": "638 ms \u00b7 8581 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25397,
+          "measurement": "684 ms \u00b7 8579 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "mode": "progressive",
+      "noiseSeed": 16003,
+      "ok": true,
+      "fixtureHash": "6d7d4b0232b24ba3",
+      "firstFrameMs": 7924.6,
+      "controlVerified": true,
+      "inputToDisplayMs": 1190,
+      "latestMarkedInputMs": 1433.1,
+      "wmaToFirstFrameMs": 5154.6,
+      "observedFrames": 189,
+      "presentedFps": 15.68,
+      "longestGapMs": 416.5,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.97,
+      "firstFrameSeedLumaMae": 8.62,
+      "readinessWaitMs": 2366,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7304,
+          "measurement": "124 ms \u00b7 8177 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 7877,
+          "measurement": "638 ms \u00b7 9194 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15356,
+          "measurement": "749 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "mode": "progressive",
+      "noiseSeed": 16004,
+      "ok": true,
+      "fixtureHash": "1b3b9a1214ba9091",
+      "firstFrameMs": 7860.3,
+      "controlVerified": true,
+      "inputToDisplayMs": 1170,
+      "latestMarkedInputMs": 1397.1,
+      "wmaToFirstFrameMs": 5137.3,
+      "observedFrames": 182,
+      "presentedFps": 15.08,
+      "longestGapMs": 433.4,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.75,
+      "readinessWaitMs": 2395,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7156,
+          "measurement": "125 ms \u00b7 8176 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 7842,
+          "measurement": "637 ms \u00b7 9192 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15246,
+          "measurement": "743 ms \u00b7 8578 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "mode": "eager",
+      "noiseSeed": 16004,
+      "ok": true,
+      "fixtureHash": "1b3b9a1214ba9091",
+      "firstFrameMs": 18429.3,
+      "controlVerified": true,
+      "inputToDisplayMs": 1010,
+      "latestMarkedInputMs": 1070.6,
+      "wmaToFirstFrameMs": 15744.3,
+      "observedFrames": 204,
+      "presentedFps": 16.92,
+      "longestGapMs": 350,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.99,
+      "firstFrameSeedLumaMae": 5.81,
+      "readinessWaitMs": 2341,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 17804,
+          "measurement": "10.88 s \u00b7 7565 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18402,
+          "measurement": "632 ms \u00b7 8582 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25187,
+          "measurement": "672 ms \u00b7 8582 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "mode": "eager",
+      "noiseSeed": 16005,
+      "ok": true,
+      "fixtureHash": "a211a34cf283c462",
+      "firstFrameMs": 18710.7,
+      "controlVerified": true,
+      "inputToDisplayMs": 1070,
+      "latestMarkedInputMs": 1163.9,
+      "wmaToFirstFrameMs": 15752.7,
+      "observedFrames": 193,
+      "presentedFps": 16,
+      "longestGapMs": 366.6,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 3.73,
+      "readinessWaitMs": 2603,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 18057,
+          "measurement": "10.88 s \u00b7 7561 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18689,
+          "measurement": "636 ms \u00b7 8578 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25509,
+          "measurement": "678 ms \u00b7 8579 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "mode": "progressive",
+      "noiseSeed": 16005,
+      "ok": true,
+      "fixtureHash": "a211a34cf283c462",
+      "firstFrameMs": 7922.6,
+      "controlVerified": true,
+      "inputToDisplayMs": 1220,
+      "latestMarkedInputMs": 1429.7,
+      "wmaToFirstFrameMs": 5150.6,
+      "observedFrames": 181,
+      "presentedFps": 14.97,
+      "longestGapMs": 416.7,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 3.73,
+      "readinessWaitMs": 2374,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7323,
+          "measurement": "123 ms \u00b7 8178 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 7892,
+          "measurement": "631 ms \u00b7 9194 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15319,
+          "measurement": "736 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "mode": "progressive",
+      "noiseSeed": 16006,
+      "ok": true,
+      "fixtureHash": "86b717e5b1dea8ef",
+      "firstFrameMs": 7856.7,
+      "controlVerified": true,
+      "inputToDisplayMs": 1170,
+      "latestMarkedInputMs": 1413.7,
+      "wmaToFirstFrameMs": 5050.7,
+      "observedFrames": 188,
+      "presentedFps": 15.62,
+      "longestGapMs": 433.3,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.96,
+      "firstFrameSeedLumaMae": 8.95,
+      "readinessWaitMs": 2446,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7130,
+          "measurement": "122 ms \u00b7 8174 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 7849,
+          "measurement": "645 ms \u00b7 9191 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15249,
+          "measurement": "745 ms \u00b7 8580 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "mode": "eager",
+      "noiseSeed": 16006,
+      "ok": true,
+      "fixtureHash": "86b717e5b1dea8ef",
+      "firstFrameMs": 18613.4,
+      "controlVerified": true,
+      "inputToDisplayMs": 998,
+      "latestMarkedInputMs": 1043.8,
+      "wmaToFirstFrameMs": 15815.4,
+      "observedFrames": 203,
+      "presentedFps": 16.81,
+      "longestGapMs": 399.9,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.96,
+      "firstFrameSeedLumaMae": 8.95,
+      "readinessWaitMs": 2383,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 17945,
+          "measurement": "10.89 s \u00b7 7564 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18582,
+          "measurement": "636 ms \u00b7 8582 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25393,
+          "measurement": "687 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 6,
+      "mode": "eager",
+      "noiseSeed": 16007,
+      "ok": true,
+      "fixtureHash": "6ecdf91b6abc3037",
+      "firstFrameMs": 20104.3,
+      "controlVerified": true,
+      "inputToDisplayMs": 1030,
+      "latestMarkedInputMs": 1128.3,
+      "wmaToFirstFrameMs": 17353.3,
+      "observedFrames": 196,
+      "presentedFps": 16.24,
+      "longestGapMs": 383.3,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.32,
+      "readinessWaitMs": 2395,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 19429,
+          "measurement": "12.44 s \u00b7 7561 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 20078,
+          "measurement": "650 ms \u00b7 8581 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 26999,
+          "measurement": "684 ms \u00b7 8578 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 6,
+      "mode": "progressive",
+      "noiseSeed": 16007,
+      "ok": true,
+      "fixtureHash": "6ecdf91b6abc3037",
+      "firstFrameMs": 7992.6,
+      "controlVerified": true,
+      "inputToDisplayMs": 1150,
+      "latestMarkedInputMs": 1382.1,
+      "wmaToFirstFrameMs": 5179.6,
+      "observedFrames": 186,
+      "presentedFps": 15.48,
+      "longestGapMs": 433.2,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.28,
+      "readinessWaitMs": 2425,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7275,
+          "measurement": "128 ms \u00b7 8175 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 7986,
+          "measurement": "641 ms \u00b7 9193 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15361,
+          "measurement": "744 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 7,
+      "mode": "progressive",
+      "noiseSeed": 16008,
+      "ok": true,
+      "fixtureHash": "efbb86b2747eec67",
+      "firstFrameMs": 7836.8,
+      "controlVerified": true,
+      "inputToDisplayMs": 1220,
+      "latestMarkedInputMs": 1496.8,
+      "wmaToFirstFrameMs": 5104.8,
+      "observedFrames": 183,
+      "presentedFps": 15.15,
+      "longestGapMs": 400,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.99,
+      "firstFrameSeedLumaMae": 3.69,
+      "readinessWaitMs": 2358,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7181,
+          "measurement": "125 ms \u00b7 8175 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 7814,
+          "measurement": "635 ms \u00b7 9192 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15269,
+          "measurement": "739 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 7,
+      "mode": "eager",
+      "noiseSeed": 16008,
+      "ok": true,
+      "fixtureHash": "efbb86b2747eec67",
+      "firstFrameMs": 19061.6,
+      "controlVerified": true,
+      "inputToDisplayMs": 949,
+      "latestMarkedInputMs": 976.8,
+      "wmaToFirstFrameMs": 16185.6,
+      "observedFrames": 200,
+      "presentedFps": 16.6,
+      "longestGapMs": 350.1,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 3.6,
+      "readinessWaitMs": 2456,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 18335,
+          "measurement": "10.93 s \u00b7 7564 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 19053,
+          "measurement": "637 ms \u00b7 8582 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25749,
+          "measurement": "676 ms \u00b7 8582 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 8,
+      "mode": "eager",
+      "noiseSeed": 16009,
+      "ok": true,
+      "fixtureHash": "aa797678b5ef0ac3",
+      "firstFrameMs": 18959.7,
+      "controlVerified": true,
+      "inputToDisplayMs": 986,
+      "latestMarkedInputMs": 1031.6,
+      "wmaToFirstFrameMs": 16140.7,
+      "observedFrames": 204,
+      "presentedFps": 16.96,
+      "longestGapMs": 350.1,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.96,
+      "firstFrameSeedLumaMae": 8.56,
+      "readinessWaitMs": 2403,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 18281,
+          "measurement": "10.93 s \u00b7 7561 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18912,
+          "measurement": "633 ms \u00b7 8581 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25722,
+          "measurement": "684 ms \u00b7 8577 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 8,
+      "mode": "progressive",
+      "noiseSeed": 16009,
+      "ok": true,
+      "fixtureHash": "aa797678b5ef0ac3",
+      "firstFrameMs": 8394.9,
+      "controlVerified": true,
+      "inputToDisplayMs": 1230,
+      "latestMarkedInputMs": 1545.6,
+      "wmaToFirstFrameMs": 5513.9,
+      "observedFrames": 190,
+      "presentedFps": 15.73,
+      "longestGapMs": 416.6,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.96,
+      "firstFrameSeedLumaMae": 8.56,
+      "readinessWaitMs": 2410,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7715,
+          "measurement": "124 ms \u00b7 8178 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 8353,
+          "measurement": "635 ms \u00b7 9194 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15874,
+          "measurement": "742 ms \u00b7 8581 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 9,
+      "mode": "progressive",
+      "noiseSeed": 16010,
+      "ok": true,
+      "fixtureHash": "0bdf5f4a1412e29b",
+      "firstFrameMs": 8256.5,
+      "controlVerified": true,
+      "inputToDisplayMs": 1190,
+      "latestMarkedInputMs": 1520.5,
+      "wmaToFirstFrameMs": 5562.5,
+      "observedFrames": 190,
+      "presentedFps": 15.72,
+      "longestGapMs": 383.2,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.12,
+      "readinessWaitMs": 2320,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7590,
+          "measurement": "123 ms \u00b7 8173 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 8230,
+          "measurement": "635 ms \u00b7 9190 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15648,
+          "measurement": "735 ms \u00b7 8578 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    {
+      "pair": 9,
+      "mode": "eager",
+      "noiseSeed": 16010,
+      "ok": true,
+      "fixtureHash": "0bdf5f4a1412e29b",
+      "firstFrameMs": 18834.2,
+      "controlVerified": true,
+      "inputToDisplayMs": 1020,
+      "latestMarkedInputMs": 1001.5,
+      "wmaToFirstFrameMs": 16131.2,
+      "observedFrames": 197,
+      "presentedFps": 16.36,
+      "longestGapMs": 383.3,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.15,
+      "readinessWaitMs": 2352,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 18134,
+          "measurement": "10.93 s \u00b7 7565 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18764,
+          "measurement": "632 ms \u00b7 8583 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 25577,
+          "measurement": "696 ms \u00b7 8583 MiB \u00b7 input 2"
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "steady": {
+      "pair": 900,
+      "mode": "progressive",
+      "noiseSeed": 16901,
+      "ok": true,
+      "fixtureHash": "eede40483f7cb96a",
+      "firstFrameMs": 8196.6,
+      "controlVerified": null,
+      "inputToDisplayMs": null,
+      "latestMarkedInputMs": null,
+      "wmaToFirstFrameMs": 5229.6,
+      "observedFrames": 175,
+      "presentedFps": 14.52,
+      "longestGapMs": 433.4,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.49,
+      "readinessWaitMs": 2545,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7603,
+          "measurement": "126 ms \u00b7 8172 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 8174,
+          "measurement": "630 ms \u00b7 9192 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15652,
+          "measurement": "755 ms \u00b7 8580 MiB \u00b7 input 0"
+        }
+      ]
+    },
+    "turn": {
+      "pair": 900,
+      "mode": "progressive",
+      "noiseSeed": 16901,
+      "ok": true,
+      "fixtureHash": "eede40483f7cb96a",
+      "firstFrameMs": 8072.3,
+      "controlVerified": true,
+      "inputToDisplayMs": 1230,
+      "latestMarkedInputMs": 1474.2,
+      "wmaToFirstFrameMs": 5239.3,
+      "observedFrames": 187,
+      "presentedFps": 15.49,
+      "longestGapMs": 416.6,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.49,
+      "readinessWaitMs": 2416,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 7408,
+          "measurement": "125 ms \u00b7 8177 MiB"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 8053,
+          "measurement": "643 ms \u00b7 9193 MiB \u00b7 input 0"
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 15559,
+          "measurement": "758 ms \u00b7 8580 MiB \u00b7 input 2"
+        }
+      ]
+    },
+    "comparison": [
+      {
+        "targetMediaSeconds": 0,
+        "steadyMediaSeconds": 0,
+        "turnMediaSeconds": 0,
+        "turnInputSequence": 0,
+        "lumaMae": 0
+      },
+      {
+        "targetMediaSeconds": 2,
+        "steadyMediaSeconds": 2.27,
+        "turnMediaSeconds": 2.06,
+        "turnInputSequence": 1,
+        "lumaMae": null
+      },
+      {
+        "targetMediaSeconds": 4,
+        "steadyMediaSeconds": 4.02,
+        "turnMediaSeconds": 4.01,
+        "turnInputSequence": 1,
+        "lumaMae": 68.55
+      }
+    ],
+    "note": "Same image and noise seed. The browser sends the turn after the first displayed frame. The GPU may sample it on different chunks. Encoded video and capture timing also affect luma differences. Use fixed-chunk model output plus visual review to verify steering direction."
+  },
+  "summary": {
+    "intendedAttempts": 20,
+    "activated": 20,
+    "completePairs": 10,
+    "eagerMedianMs": 18780.2,
+    "progressiveMedianMs": 7958.6,
+    "reductionInMediansPct": 57.62,
+    "medianPairedReductionPct": 57.35,
+    "note": "Session first frame includes admission, signaling and generation. Runs contain a separate browser interval starting when WMA negotiation begins. An operator must verify warm capacity for a warm-run claim."
+  },
+  "browserVersion": "158.0.8127.37"
+}

@@ -7,21 +7,32 @@ keyboard and mouse conditioning for each generated chunk.
 """
 
 import asyncio
+import base64
+import binascii
 import concurrent.futures
+import io
 import logging
+import os
 import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Any, Dict, List, Literal, Optional, Union
-
-from pydantic import BaseModel, Field
+from typing import Annotated, Any, ClassVar, Literal
 
 import fal
 import fal.wma
 from fal.wma.profile import CommandErrors, CommandState, CommandWorld, SerialAction
+from pydantic import BaseModel, Field
+
+from fal_demos.video.wma.matrix_conditioning import (
+    ProgressiveConditioning,
+    benchmark_conditioning,
+    eager_latents,
+)
+from fal_demos.video.wma.matrix_evaluation import quality_and_cadence
 
 logger = logging.getLogger("matrix-game")
 
@@ -38,6 +49,7 @@ LATENT_PER_CHUNK = 3  # Upstream "num_frame_per_block".
 FRAMES_PER_CHUNK = 12  # 3 latents decode to 12 frames (9 for the first chunk).
 MAX_LATENT_FRAMES = 360  # Upstream default. About 1437 frames per world.
 SCENE_COUNT = 17  # Images in demo_images/universal at the pinned commit.
+DEFAULT_MODE = "prefill"
 CAMERA_STEP = 0.1  # Upstream mouse value for one camera step.
 
 COMMANDS = (
@@ -56,43 +68,69 @@ CONFLICTS = (
     ("look_up", "look_down"),
     ("look_left", "look_right"),
 )
-Commands = fal.wma.commands_message(
+BaseCommands = fal.wma.commands_message(
     "Commands", commands=COMMANDS, conflict_groups=CONFLICTS
 )
 
 
+class Commands(BaseCommands):
+    seq: int = Field(default=0, ge=0, le=65535)
+
+
 class Setup(BaseModel):
-    """Choose the seed image. Accepted once, and restarts the world."""
+    """Choose an image once, immediately after the control channel opens."""
 
     type: Literal["setup"] = "setup"
     scene: int = Field(default=0, ge=0, lt=SCENE_COUNT)
+    image: str | None = Field(default=None, max_length=49152)
+    debug: bool = False
+    mode: Literal["eager", "progressive", "prefill"] = DEFAULT_MODE
+    lead: Literal[3, 6, 12] = FRAMES_PER_CHUNK
+    noiseSeed: int | None = Field(default=None, ge=0, le=2147483647)
 
 
 class Configured(BaseModel):
     type: Literal["configured"] = "configured"
     scene: int
+    generation: int
+
+
+class Trace(BaseModel):
+    type: Literal["trace"] = "trace"
+    stage: str
+    ms: float
+    generation: int
+    sequence: int | None = None
+    gpu_mib: float | None = None
+
+
+class BenchmarkRequest(BaseModel):
+    scene: int = Field(default=0, ge=0, lt=SCENE_COUNT)
 
 
 class Reset(BaseModel):
     """Restart the world, optionally from another seed image."""
 
     type: Literal["reset"] = "reset"
-    scene: Optional[int] = Field(default=None, ge=0, lt=SCENE_COUNT)
+    scene: int | None = Field(default=None, ge=0, lt=SCENE_COUNT)
 
 
 class ResetApplied(BaseModel):
+    generation: int
     type: Literal["reset_applied"] = "reset_applied"
     scene: int
 
 
 ClientMessage = Annotated[
-    Union[Commands, Setup, Reset],  # type: ignore[valid-type]
+    Commands | Setup | Reset,  # type: ignore[valid-type]
     Field(discriminator="type"),
 ]
 ServerMessage = Annotated[
-    Union[
-        Configured, ResetApplied, fal.wma.ErrorMessage, fal.wma.StreamExhaustedMessage
-    ],
+    Configured
+    | ResetApplied
+    | Trace
+    | fal.wma.ErrorMessage
+    | fal.wma.StreamExhaustedMessage,
     Field(discriminator="type"),
 ]
 
@@ -126,12 +164,12 @@ KEY_ORDER = tuple(name.upper() for name in COMMANDS)
 KEY_CONFLICTS = tuple((a.upper(), b.upper()) for a, b in CONFLICTS)
 
 
-def axis(keys: Dict[str, bool], positive: str, negative: str) -> float:
+def axis(keys: dict[str, bool], positive: str, negative: str) -> float:
     """+1, -1 or 0. Opposite keys held together cancel."""
     return float(keys[positive]) - float(keys[negative])
 
 
-def conditioning(keys: Dict[str, bool]):
+def conditioning(keys: dict[str, bool]):
     """Map sampled keys to Matrix-Game's [W, S, A, D] keyboard and [pitch, yaw] mouse."""
     forward, back = keys["FORWARD"], keys["BACK"]
     left, right = keys["LEFT"], keys["RIGHT"]
@@ -151,9 +189,10 @@ def conditioning(keys: Dict[str, bool]):
 class World:
     """Per-session generation state."""
 
-    conditions: Dict[str, Any]
+    conditions: dict[str, Any]
     noise: Any
-    vae_cache: List[Any]
+    vae_cache: list[Any]
+    stream: Any = None
     start_latent: int = 0
 
     @property
@@ -170,6 +209,8 @@ class Engine:
         import torch
         from huggingface_hub import snapshot_download
 
+        self.stages = {}
+        stage_start = time.monotonic()
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         repo = DATA_DIR / f"Matrix-Game-{UPSTREAM_SHA}"
         if not (repo / "Matrix-Game-2").is_dir():
@@ -198,6 +239,8 @@ class Engine:
         self.code = repo / "Matrix-Game-2"
         sys.path.insert(0, str(self.code))
 
+        self.record("upstream_code", stage_start)
+        stage_start = time.monotonic()
         weights = Path(
             snapshot_download(
                 WEIGHTS_REPO,
@@ -212,6 +255,8 @@ class Engine:
             )
         )
 
+        self.record("weight_files", stage_start)
+        stage_start = time.monotonic()
         # Upstream modules. They resolve relative to the repo, so import after sys.path.
         from demo_utils.vae_block3 import VAEDecoderWrapper
         from omegaconf import OmegaConf
@@ -228,6 +273,8 @@ class Engine:
             self.code / "configs/inference_yaml/inference_universal.yaml"
         )
 
+        self.record("imports_and_config", stage_start)
+        stage_start = time.monotonic()
         generator = WanDiffusionWrapper(
             model_config=str(self.code / "configs/distilled_model/universal"),
             timestep_shift=config.model_kwargs.timestep_shift,
@@ -249,11 +296,16 @@ class Engine:
         self.pipeline = pipeline.to(device=self.device, dtype=self.dtype)
         self.pipeline.vae_decoder.to(torch.float16)
 
+        torch.cuda.synchronize()
+        self.record("generator_and_decoder", stage_start)
+        stage_start = time.monotonic()
         vae = get_wanx_vae_wrapper(str(weights), torch.float16)
         vae.requires_grad_(False)
         vae.eval()
         self.vae = vae.to(self.device, self.dtype)
 
+        torch.cuda.synchronize()
+        self.record("image_encoder_and_clip", stage_start)
         self.transform = v2.Compose(
             [
                 v2.Resize(size=(HEIGHT, WIDTH), antialias=True),
@@ -264,16 +316,18 @@ class Engine:
         self.scenes = sorted((self.code / "demo_images/universal").iterdir())
         if len(self.scenes) != SCENE_COUNT:
             raise RuntimeError("seed images differ from the pinned upstream commit")
-        self.encoded: Dict[int, Dict[str, Any]] = {}
+        self.encoded: dict[tuple[int, str], dict] = {}
 
-    def encode_scene(self, scene: int) -> Dict[str, Any]:
-        """Encode a seed image into the image conditioning, once per scene."""
-        if scene in self.encoded:
-            return self.encoded[scene]
+    def record(self, stage, start):
+        self.stages[stage] = round((time.monotonic() - start) * 1000, 1)
+        logger.info("model_setup stage=%s ms=%.1f", stage, self.stages[stage])
+
+    def seed_tensor(self, scene, image):
         from PIL import Image
 
-        torch = self.torch
-        image = Image.open(self.scenes[scene]).convert("RGB")
+        if image is None:
+            with Image.open(self.scenes[scene]) as source:
+                image = source.convert("RGB")
         # Center-crop to the model's 640x352 aspect ratio, as upstream does.
         w, h = image.size
         if h / w > HEIGHT / WIDTH:
@@ -284,30 +338,46 @@ class Engine:
         image = image.crop((left, top, left + new_w, top + new_h))
         tensor = self.transform(image)[None, :, None].to(self.device, self.dtype)
 
-        padding = torch.zeros_like(tensor).repeat(
-            1, 1, 4 * (MAX_LATENT_FRAMES - 1), 1, 1
-        )
-        encoded = self.vae.encode(
-            torch.cat([tensor, padding], dim=2),
-            device=self.device,
-            tiled=True,
-            tile_size=[44, 80],
-            tile_stride=[23, 38],
-        ).to(self.device)
-        mask = torch.ones_like(encoded)
-        mask[:, :, 1:] = 0
-        self.encoded[scene] = {
-            "cond_concat": torch.cat([mask[:, :4], encoded], dim=1).to(self.dtype),
-            "visual_context": self.vae.clip.encode_video(tensor).to(self.dtype),
-        }
-        return self.encoded[scene]
+        return tensor
 
-    def new_world(self, scene: int) -> World:
-        """Reset the KV caches and the VAE decoder cache, and start from a seed image."""
+    def encode_scene(self, scene, image, mode):
+        # Only immutable, bundled conditioning may outlive a visitor.
+        if mode != "progressive" and image is None and (scene, mode) in self.encoded:
+            return self.encoded[(scene, mode)], None
+        seed = self.seed_tensor(scene, image)
+        stream = None
+        if mode in {"progressive", "prefill"}:
+            stream = ProgressiveConditioning(self.vae, seed, MAX_LATENT_FRAMES)
+            stream.ensure(LATENT_PER_CHUNK)
+            cond = stream.conditioning
+            if mode == "prefill":
+                while stream.ready < MAX_LATENT_FRAMES:
+                    stream.ensure(
+                        min(stream.ready + LATENT_PER_CHUNK, MAX_LATENT_FRAMES)
+                    )
+                stream = None
+        else:
+            encoded = eager_latents(self.vae, seed, MAX_LATENT_FRAMES)
+            mask = encoded.new_zeros((1, 4, *encoded.shape[2:]))
+            mask[:, :, :1] = 1
+            cond = self.torch.cat((mask, encoded), dim=1).to(self.dtype)
+        base = {
+            "cond_concat": cond,
+            "visual_context": self.vae.clip.encode_video(seed).to(self.dtype),
+        }
+        if image is None and mode != "progressive":
+            # Bound GPU memory to the most recently used bundled scene.
+            self.encoded = {(scene, mode): base}
+        return base, stream
+
+    def new_world(self, scene, image=None, mode="eager", noise_seed=None) -> World:
+        """Reset all mutable GPU state and prepare the selected seed."""
         from demo_utils.constant import ZERO_VAE_CACHE
 
         torch, pipe = self.torch, self.pipeline
-        base = self.encode_scene(scene)
+        if noise_seed is not None:
+            torch.manual_seed(noise_seed)
+        base, stream = self.encode_scene(scene, image, mode)
         frames = (MAX_LATENT_FRAMES - 1) * 4 + 1
         conditions = {
             **base,
@@ -322,9 +392,9 @@ class Engine:
         noise = torch.randn(
             [1, 16, MAX_LATENT_FRAMES, 44, 80], device=self.device, dtype=self.dtype
         )
-        return World(conditions, noise, [None] * len(ZERO_VAE_CACHE))
+        return World(conditions, noise, [None] * len(ZERO_VAE_CACHE), stream)
 
-    def step(self, world: World, keys: Dict[str, bool]):
+    def step(self, world: World, keys: dict[str, bool]):
         """Generate one chunk under the given keys. Returns uint8 frames [T, H, W, 3]."""
         from einops import rearrange
         from pipeline.causal_inference import cond_current
@@ -337,6 +407,8 @@ class Engine:
         }
         start = world.start_latent
         block = LATENT_PER_CHUNK
+        if world.stream is not None:
+            world.stream.ensure(start + block)
         step_cond, world.conditions = cond_current(
             world.conditions, start, block, replace=action, mode="universal"
         )
@@ -377,6 +449,54 @@ class Engine:
         return pixels.permute(0, 2, 3, 1).to(torch.uint8).cpu().numpy()
 
 
+def decode_seed(payload):
+    """Only accept a browser-normalized JPEG with the expected decoded size."""
+    from PIL import Image
+
+    try:
+        data = base64.b64decode(payload, validate=True)
+        with Image.open(io.BytesIO(data), formats=["JPEG"]) as source:
+            if source.size != (WIDTH, HEIGHT):
+                raise ValueError
+            return source.convert("RGB")
+    except (ValueError, OSError, binascii.Error) as exc:
+        raise ValueError("Choose a 640 × 352 JPEG under 36 KiB.") from exc
+
+
+def mark_frame(frame, generation, sequence):
+    code = (10 << 20) | ((generation & 15) << 16) | sequence
+    for cell in range(24):
+        frame[:12, cell * 8 : (cell + 1) * 8] = 235 if code & (1 << (23 - cell)) else 16
+
+
+class WorldFrames(asyncio.Queue):
+    """Filter old epochs at consumption, including a put that crossed a reset."""
+
+    def __init__(self):
+        super().__init__(maxsize=FRAMES_PER_CHUNK)
+        self.generation = 0
+        self.dropped = 0
+
+    def set_lead(self, frames):
+        # Setup runs on this queue's event loop; a smaller limit applies to future puts.
+        self._maxsize = frames
+
+    async def get(self):
+        while True:
+            generation, frame = await super().get()
+            if generation == self.generation:
+                return frame
+            self.dropped += 1
+            self.task_done()
+
+    def advance(self, generation):
+        self.generation = generation
+        while not self.empty():
+            self.get_nowait()
+            self.dropped += 1
+            self.task_done()
+
+
 class WorldSession:
     """One browser session: control state, a frame queue and a generation thread."""
 
@@ -386,39 +506,70 @@ class WorldSession:
         self.loop = asyncio.get_running_loop()
         self.keys = fal.wma.KeyState(KEY_ORDER, KEY_CONFLICTS)
         # One chunk of frames. A full queue pauses generation, which limits latency.
-        self.frames: "asyncio.Queue[Any]" = asyncio.Queue(maxsize=FRAMES_PER_CHUNK)
+        self.frames = WorldFrames()
         self.stop = threading.Event()
         self.lock = threading.Lock()
-        self.restart: Optional[tuple] = None
-        self.flushed = 0  # Billed frames dropped on restart. Event loop only.
+        self.restart: tuple | None = None
+        self.epoch = 0
+        self.sequence = 0
+        self.pending_edge = None
+        self.signal = threading.Event()
+        self.fallback = None
+        session.on_channel_open(self.channel_open)
         self.configured = False
         self.thread = threading.Thread(target=self.run, name="matrix-game", daemon=True)
         session.on_message("commands", self.on_commands)
         session.on_message("setup", self.on_setup)
         session.on_message("reset", self.on_reset)
 
+    def channel_open(self):
+        # Stock clients receive the bundled default after a brief setup grace period.
+        self.fallback = self.loop.call_later(2, self.default_if_needed)
+
+    def default_if_needed(self):
+        if not self.configured and not self.epoch and not self.stop.is_set():
+            self.request_restart(0, None)
+
     # Handlers run on the session event loop.
-    def on_commands(self, message: Dict[str, Any]) -> None:
+    def on_commands(self, message: dict[str, Any]) -> None:
         try:
             parsed = Commands.model_validate(message)
         except ValueError as exc:
             self.session.send({"type": "error", "error": str(exc)[:200]})
             return
-        self.keys.update(list(parsed.active), list(parsed.activated))
+        with self.lock:
+            self.keys.update(list(parsed.active), list(parsed.activated))
+            self.sequence = parsed.seq
+            if parsed.activated:
+                self.pending_edge = parsed.seq
 
-    def on_setup(self, message: Dict[str, Any]) -> None:
+    def on_setup(self, message: dict[str, Any]) -> None:
         if self.configured:
             self.session.send({"type": "error", "error": "setup is accepted once"})
             return
         try:
             parsed = Setup.model_validate(message)
-        except ValueError as exc:
-            self.session.send({"type": "error", "error": str(exc)[:200]})
+            image = decode_seed(parsed.image) if parsed.image is not None else None
+        except ValueError:
+            self.session.send(
+                {
+                    "type": "error",
+                    "error": "Invalid setup or image. Choose another image.",
+                }
+            )
             return
         self.configured = True
-        self.request_restart(parsed.scene, Configured)
+        self.frames.set_lead(parsed.lead)
+        self.request_restart(
+            -1 if image is not None else parsed.scene,
+            Configured,
+            image,
+            parsed.debug,
+            parsed.mode,
+            parsed.noiseSeed,
+        )
 
-    def on_reset(self, message: Dict[str, Any]) -> None:
+    def on_reset(self, message: dict[str, Any]) -> None:
         try:
             parsed = Reset.model_validate(message)
         except ValueError as exc:
@@ -426,19 +577,15 @@ class WorldSession:
             return
         self.request_restart(parsed.scene, ResetApplied)
 
-    def request_restart(self, scene: Optional[int], ack: type) -> None:
+    def request_restart(self, scene, ack, image=None, debug=None, mode=None, seed=None):
         with self.lock:
-            self.restart = (scene, ack)
-        # Drop frames of the old world that wait for playback.
-        while not self.frames.empty():
-            self.frames.get_nowait()
-            self.flushed += 1
-
-    # Everything below runs on the generation thread.
-    def take_restart(self) -> Optional[tuple]:
-        with self.lock:
-            restart, self.restart = self.restart, None
-        return restart
+            self.epoch += 1
+            self.restart = (self.epoch, scene, ack, image, debug, mode, seed)
+            self.keys = fal.wma.KeyState(KEY_ORDER, KEY_CONFLICTS)
+            self.sequence = 0
+            self.pending_edge = None
+            self.frames.advance(self.epoch)
+            self.signal.set()
 
     def push(self, frame: Any) -> bool:
         """Queue a frame. Block while the queue is full. False when the session stops."""
@@ -453,37 +600,83 @@ class WorldSession:
         return False
 
     def run(self) -> None:
-        scene, ack = 0, None
+        scene, image, debug, mode, seed = 0, None, False, DEFAULT_MODE, None
         try:
-            with self.engine.torch.no_grad():
+            with self.engine.torch.inference_mode():
                 while not self.stop.is_set():
-                    world = self.engine.new_world(scene)
+                    self.signal.wait()
+                    if self.stop.is_set():
+                        return
+                    with self.lock:
+                        self.signal.clear()
+                        (
+                            epoch,
+                            selected,
+                            ack,
+                            new_image,
+                            opt_debug,
+                            opt_mode,
+                            opt_seed,
+                        ) = self.restart
+                    if selected is not None:
+                        scene, image = selected, new_image
+                    if opt_debug is not None:
+                        debug, mode, seed = opt_debug, opt_mode, opt_seed
+                    started = time.monotonic()
+                    world = self.engine.new_world(scene, image, mode, seed)
+                    if epoch != self.epoch or self.stop.is_set():
+                        continue
                     if ack is not None:
-                        self.session.send(ack(scene=scene).model_dump())
-                    while not self.stop.is_set():
-                        restart = self.take_restart()
-                        if restart is not None:
-                            scene = scene if restart[0] is None else restart[0]
-                            ack = restart[1]
-                            break
+                        self.session.send(
+                            ack(scene=scene, generation=epoch).model_dump()
+                        )
+                    if debug:
+                        self.trace("prepare_world", started, epoch)
+                    chunks = 0
+                    while not self.stop.is_set() and epoch == self.epoch:
                         if world.finished:
                             self.finish()
                             return
-                        frames = self.engine.step(world, self.keys.sample())
+                        with self.lock:
+                            keys = self.keys.sample()
+                            seq = (
+                                self.sequence
+                                if self.pending_edge is None
+                                else self.pending_edge
+                            )
+                            self.pending_edge = None
+                        started = time.monotonic()
+                        frames = self.engine.step(world, keys)
+                        if debug and (chunks == 0 or chunks % 10 == 0):
+                            self.trace("generate_chunk", started, epoch, seq)
+                        chunks += 1
                         for frame in frames:
-                            with self.lock:
-                                if self.restart is not None:
-                                    break
-                            if not self.push(frame):
+                            if epoch != self.epoch:
+                                break
+                            if debug:
+                                mark_frame(frame, epoch, seq)
+                            if not self.push((epoch, frame)):
                                 return
                             try:
                                 self.session.add_billable_units(1)
                             except RuntimeError:
-                                return  # Billing is final, so the session is closing.
+                                return
+                    del world
         except Exception:
             logger.exception("generation failed")
             self.session.send({"type": "error", "error": "generation failed"})
             self.loop.call_soon_threadsafe(self.end_session)
+
+    def trace(self, stage, start, epoch, seq=None):
+        self.session.send(
+            Trace(
+                stage=stage,
+                ms=round((time.monotonic() - start) * 1000, 1),
+                generation=epoch,
+                sequence=seq,
+                gpu_mib=round(self.engine.torch.cuda.memory_allocated() / 2**20),
+            ).model_dump()
+        )
 
     def finish(self) -> None:
         self.session.send({"type": "stream_exhausted"})
@@ -501,33 +694,42 @@ class WorldSession:
 
         Runs after the generation thread has stopped and before billing is finalized.
         """
-        undelivered = self.flushed + self.frames.qsize()
+        undelivered = self.frames.dropped + self.frames.qsize()
         self.session.cap_billable_units(
             max(0.0, self.session.billable_units - undelivered)
         )
 
     async def stop_and_join(self) -> None:
         self.stop.set()
+        self.signal.set()
+        if self.fallback is not None:
+            self.fallback.cancel()
         if self.thread.is_alive():
-            await asyncio.to_thread(self.thread.join, 30)
+            await asyncio.to_thread(self.thread.join)
 
 
 class MatrixGameApp(
     fal.wma.App,
     python_version="3.12",
-    keep_alive=300,
+    keep_alive=60,
     min_concurrency=0,
-    max_concurrency=2,
+    max_concurrency=1,
     max_multiplexing=1,
 ):
-    machine_type = "GPU-H100"
+    local_python_modules: ClassVar[list[str]] = [
+        "fal_demos.video.wma.matrix_conditioning",
+        "fal_demos.video.wma.matrix_evaluation",
+    ]
+    machine_type = os.environ.get("MATRIX_MACHINE_TYPE", "GPU-H100")
     startup_timeout = 1800  # Loading about 12 GB of weights can take many minutes.
-    requirements = [
+    requirements: ClassVar[list[str]] = [
         "fal[wma]==1.82.1",
         "torch==2.6.0",
         "torchvision==0.21.0",
-        "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/"
-        "flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp312-cp312-linux_x86_64.whl",
+        (
+            "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/"
+            "flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp312-cp312-linux_x86_64.whl"
+        ),
         "numpy==2.2.6",
         "pillow==12.3.0",
         "diffusers==0.41.0",
@@ -558,10 +760,44 @@ class MatrixGameApp(
         self.engine = Engine()
         self.engine.load()
         # Warm the caches and decoder before the first session.
-        world = self.engine.new_world(0)
-        with self.engine.torch.no_grad():
+        started = time.monotonic()
+        with self.engine.torch.inference_mode():
+            world = self.engine.new_world(0, mode=DEFAULT_MODE)
             self.engine.step(world, {key: False for key in KEY_ORDER})
+        self.engine.record("first_chunk_warmup", started)
         self.slot = fal.wma.SessionSlot()
+
+    @fal.endpoint("/ready")
+    async def readiness(self) -> dict:
+        return {"ready": True, "stages_ms": self.engine.stages}
+
+    @fal.endpoint("/benchmark")
+    async def benchmark(self, request: BenchmarkRequest) -> dict:
+        if not self.slot.try_acquire():
+            raise RuntimeError("Benchmark requires an idle runner")
+        try:
+            seed = self.engine.seed_tensor(request.scene, None)
+            result = await asyncio.to_thread(
+                benchmark_conditioning, self.engine.vae, seed
+            )
+            return {**result, "setup_ms": self.engine.stages}
+        finally:
+            self.slot.release()
+
+    @fal.endpoint("/evaluate")
+    async def evaluate(self, request: BenchmarkRequest) -> dict:
+        if not self.slot.try_acquire():
+            raise RuntimeError("Evaluation requires an idle runner")
+        try:
+            return await asyncio.to_thread(
+                quality_and_cadence,
+                self.engine,
+                request.scene,
+                "progressive",
+                KEY_ORDER,
+            )
+        finally:
+            self.slot.release()
 
     async def create_backend(self, session):
         from aiortc import RTCConfiguration
@@ -593,7 +829,9 @@ class MatrixGameApp(
         ) = await fal.wma.RunnerIceConfig.from_bridge().build_ice_servers_async(
             session.offer.ice_servers, forwarded_status=session.offer.ice_status
         )
-        track = fal.wma.make_video_queue_track(world.frames, FPS)
+        track = fal.wma.make_video_queue_track(
+            world.frames, FPS, rebase_after_stall=True
+        )
         world.thread.start()
         return fal.wma.AiortcPeer(
             session,

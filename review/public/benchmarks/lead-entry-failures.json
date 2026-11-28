@@ -1,0 +1,104 @@
+{
+  "settings": {
+    "version": 1,
+    "target": "https://world-preview-lab.vercel.app/",
+    "pairs": 3,
+    "seconds": 12,
+    "relay": false,
+    "headless": true,
+    "controlCheck": false,
+    "variants": {
+      "reference": {
+        "mode": "prefill",
+        "lead": 12,
+        "label": "prefill/lead-12"
+      },
+      "candidate": {
+        "mode": "prefill",
+        "lead": 3,
+        "label": "prefill/lead-3"
+      }
+    },
+    "candidateOnly": false
+  },
+  "runs": [
+    {
+      "pair": 0,
+      "arm": "reference",
+      "variant": "prefill/lead-12",
+      "mode": "prefill",
+      "lead": 12,
+      "noiseSeed": 16001,
+      "startedUtc": "2026-11-28T00:39:39.923Z",
+      "ok": false,
+      "fixtureHash": "8c240282e693e6a1",
+      "failure": "entry",
+      "events": [],
+      "reason": "timeout",
+      "finishedUtc": "2026-11-28T00:40:00.070Z"
+    },
+    {
+      "pair": 0,
+      "arm": "candidate",
+      "variant": "prefill/lead-3",
+      "mode": "prefill",
+      "lead": 3,
+      "noiseSeed": 16001,
+      "startedUtc": "2026-11-28T00:40:00.071Z",
+      "ok": false,
+      "fixtureHash": "8c240282e693e6a1",
+      "failure": "entry",
+      "events": [],
+      "reason": "timeout",
+      "finishedUtc": "2026-11-28T00:40:20.283Z"
+    }
+  ],
+  "controls": null,
+  "summary": {
+    "intendedAttempts": 2,
+    "activated": 0,
+    "completePairs": 0,
+    "pairedMetrics": {
+      "firstFrameMs": {
+        "pairs": 0,
+        "referenceMedian": null,
+        "candidateMedian": null,
+        "medianPairedDelta": null
+      },
+      "inputToDisplayMs": {
+        "pairs": 0,
+        "referenceMedian": null,
+        "candidateMedian": null,
+        "medianPairedDelta": null
+      },
+      "presentedFps": {
+        "pairs": 0,
+        "referenceMedian": null,
+        "candidateMedian": null,
+        "medianPairedDelta": null
+      },
+      "longestGapMs": {
+        "pairs": 0,
+        "referenceMedian": null,
+        "candidateMedian": null,
+        "medianPairedDelta": null
+      },
+      "gapsOver500ms": {
+        "pairs": 0,
+        "referenceMedian": null,
+        "candidateMedian": null,
+        "medianPairedDelta": null
+      }
+    },
+    "referenceVariant": "prefill/lead-12",
+    "candidateVariant": "prefill/lead-3",
+    "referenceMedianMs": null,
+    "candidateMedianMs": null,
+    "eagerMedianMs": null,
+    "progressiveMedianMs": null,
+    "reductionInMediansPct": null,
+    "medianPairedReductionPct": null,
+    "note": "Session first frame includes admission, signaling and generation. Runs contain a separate browser interval starting when WMA negotiation begins. An operator must verify warm capacity for a warm-run claim."
+  },
+  "browserVersion": "158.0.8127.37"
+}

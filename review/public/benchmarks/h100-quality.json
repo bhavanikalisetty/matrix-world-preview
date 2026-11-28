@@ -1,0 +1,42 @@
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "mode": "progressive",
+  "scene": 4,
+  "chunks": 6,
+  "frames": 69,
+  "step_ms": [
+    642.44,
+    735.3,
+    746.98,
+    745.83,
+    757.13,
+    744.08
+  ],
+  "generated_fps": 15.78,
+  "repeat_rgb_mae": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "turn_rgb_mae": [
+    0.0,
+    0.0,
+    30.049,
+    51.026,
+    61.2542,
+    66.3271
+  ],
+  "turn_begins_at_chunk": 2,
+  "peak_allocated_mib": 11517.3,
+  "setup_ms": {
+    "upstream_code": 343.3,
+    "weight_files": 3934.7,
+    "imports_and_config": 21050.7,
+    "generator_and_decoder": 29179.6,
+    "image_encoder_and_clip": 16025.3,
+    "first_chunk_warmup": 4147.5
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "start": "2026-11-28T00:31:24.807Z",
+  "end": "2026-11-28T00:39:37.335Z",
+  "activated": 20,
+  "appCount": 2,
+  "playableSeconds": 239.4587,
+  "items": {
+    "matrix-world-preview": [
+      {
+        "app": "matrix-world-preview",
+        "environment": null,
+        "machine_type": "GPU-H100",
+        "unit": "second",
+        "quantity": 480,
+        "net_unit_price": 0.00125,
+        "percent_discount": null,
+        "cost_subtotal": 0.6,
+        "cost_discount": 0,
+        "cost_total": 0.6,
+        "unit_price": 0.00125,
+        "cost": 0.6,
+        "currency": "USD",
+        "is_surge": false
+      }
+    ],
+    "world-preview-admission": [
+      {
+        "app": "world-preview-admission",
+        "environment": null,
+        "machine_type": "S",
+        "unit": "second",
+        "quantity": 480,
+        "net_unit_price": 3e-05,
+        "percent_discount": null,
+        "cost_subtotal": 0.0144,
+        "cost_discount": 0,
+        "cost_total": 0.0144,
+        "unit_price": 3e-05,
+        "cost": 0.0144,
+        "currency": "USD",
+        "is_surge": false
+      }
+    ]
+  }
+}

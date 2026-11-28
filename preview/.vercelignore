@@ -1,0 +1,8 @@
+tests
+admission.py
+web/.work
+web/node_modules
+**/__pycache__
+.env*
+.vercel
+warm_window.py

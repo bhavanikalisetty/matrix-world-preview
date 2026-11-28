@@ -1,0 +1,42 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "mode": "progressive",
+  "scene": 4,
+  "chunks": 6,
+  "frames": 69,
+  "step_ms": [
+    843.08,
+    1064.32,
+    1071.31,
+    1072.55,
+    1072.2,
+    1075.3
+  ],
+  "generated_fps": 11.13,
+  "repeat_rgb_mae": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "turn_rgb_mae": [
+    0.0,
+    0.0,
+    28.7118,
+    50.2079,
+    61.6914,
+    66.8679
+  ],
+  "turn_begins_at_chunk": 2,
+  "peak_allocated_mib": 11422.5,
+  "setup_ms": {
+    "upstream_code": 346.5,
+    "weight_files": 3923.8,
+    "imports_and_config": 22632.7,
+    "generator_and_decoder": 32145.2,
+    "image_encoder_and_clip": 19581.4,
+    "first_chunk_warmup": 7931.2
+  }
+}
