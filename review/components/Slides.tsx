@@ -2,15 +2,15 @@ import { useState } from "react";
 
 export const chapters = [
   { id: "first-frame", title: "The first playable frame" },
-  { id: "cold-start", title: "The first cold visit" },
-  { id: "setup-profile", title: "Inside the model setup" },
-  { id: "playback", title: "When the browser says live" },
-  { id: "readiness", title: "Make a slow start recoverable" },
+  { id: "cold-start", title: "The proxy timed out during setup" },
+  { id: "setup-profile", title: "Where did setup time go?" },
+  { id: "playback", title: "SDK live came before playback" },
+  { id: "readiness", title: "Trace the first playable frame" },
   { id: "cost", title: "Price the next visitor" },
-  { id: "memory", title: "Find the work before frame one" },
-  { id: "browser-trial", title: "What the visitor felt" },
+  { id: "memory", title: "Reuse the stable encoder state" },
+  { id: "browser-trial", title: "The first frame in 6.9 seconds" },
   { id: "docs", title: "Test the path in the docs" },
-  { id: "handoff", title: "Engineering handoff" },
+  { id: "handoff", title: "Engineering briefs" },
 ] as const;
 
 function Heading({

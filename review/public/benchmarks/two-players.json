@@ -1,0 +1,18 @@
+[
+  {
+    "scene": 4,
+    "action": "look_left",
+    "phase": "playing",
+    "firstMs": 62810.09999998808,
+    "inputToDisplayMs": 2175.5999999821215,
+    "fps": 9.000450022501152
+  },
+  {
+    "scene": 12,
+    "action": "look_right",
+    "phase": "playing",
+    "firstMs": 5595.9000000059605,
+    "inputToDisplayMs": 1961.800000000003,
+    "fps": 14.118596208148416
+  }
+]

@@ -1,0 +1,74 @@
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "torch": "2.6.0+cu124",
+  "code_revision": "c7a88bfc039cd97695082484986e95b962390676",
+  "weights_revision": "08c42d1a99e57e79df60a964bb815618cdf460f8",
+  "verified_sha256": true,
+  "order": [
+    "candidate",
+    "stock"
+  ],
+  "scene": 4,
+  "latent_positions": 3,
+  "arms": {
+    "candidate": {
+      "load_seconds": 9.325,
+      "gpu_resident_above_baseline_mib": 1308.0,
+      "gpu_peak_allocated_above_baseline_mib": 1308.0,
+      "gpu_peak_reserved_mib": 1446.0,
+      "host_rss_start_mib": 4642.7,
+      "host_rss_sampled_peak_mib": 7333.8,
+      "visual_wrapper_parameters": 632076800,
+      "vae_wrapper_parameters": 53596928,
+      "checkpoint_read_mode": {
+        "clip": "mmap",
+        "vae": "mmap"
+      },
+      "first_features_seconds": 17.457
+    },
+    "stock": {
+      "load_seconds": 18.876,
+      "gpu_resident_above_baseline_mib": 2520.1,
+      "gpu_peak_allocated_above_baseline_mib": 2520.1,
+      "gpu_peak_reserved_mib": 2690.0,
+      "host_rss_start_mib": 5823.4,
+      "host_rss_sampled_peak_mib": 15201.6,
+      "visual_wrapper_parameters": 1193014785,
+      "vae_wrapper_parameters": 126892531,
+      "checkpoint_read_mode": {
+        "clip": "stock",
+        "vae": "stock"
+      },
+      "first_features_seconds": 0.117
+    }
+  },
+  "features": {
+    "visual_tokens": {
+      "shape": [
+        1,
+        257,
+        1280
+      ],
+      "dtype": "torch.bfloat16",
+      "bitwise_equal": true,
+      "finite": true,
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0
+    },
+    "vae_latents": {
+      "shape": [
+        1,
+        16,
+        3,
+        44,
+        80
+      ],
+      "dtype": "torch.bfloat16",
+      "bitwise_equal": true,
+      "finite": true,
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0
+    }
+  },
+  "parity_passed": true
+}

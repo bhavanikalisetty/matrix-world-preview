@@ -1,0 +1,33 @@
+{
+  "observedAt": "2026-11-28T00:51:25.306114+00:00",
+  "currency": "USD",
+  "creditBudget": 100,
+  "postedSubtotal": 6.586963324,
+  "perApp": {
+    "matrix-world-preview": 4.57352819,
+    "world-preview-admission": 0.0640863,
+    "world-preview-a100-test": 1.23402599,
+    "matrix-vision-loader-study": 0.71532284
+  },
+  "shutdown": {
+    "verifiedAt": "2026-11-28T00:51:24.630753+00:00",
+    "apps": {
+      "matrix-world-preview": {
+        "runners": [],
+        "gpuCount": 0
+      },
+      "world-preview-admission": {
+        "runners": [],
+        "gpuCount": 0
+      },
+      "world-preview-a100-test": {
+        "runners": [],
+        "gpuCount": 0
+      },
+      "matrix-vision-loader-study": {
+        "runners": [],
+        "gpuCount": 0
+      }
+    }
+  }
+}

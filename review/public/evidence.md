@@ -127,3 +127,37 @@ In a controlled browser test of the preview admission service, removing a fixed 
 Twenty visits produced 239.46 seconds of observed playback in 492.53 seconds of elapsed time. For that interval fal's Serverless usage API reported 480 H100-seconds ($0.6000) and 480 small CPU-seconds ($0.0144). The combined $0.6144 works out to **$0.154 per observed playable minute** for this short, sequential benchmark. The query covers both experiment arms. Longer visits, different arrival rates and cold boots change the denominator and the cost. The API's reported quantities differ from the elapsed stopwatch time.
 
 Download the [billing window](./benchmarks/cohort-cost.json), [paired release runs](./benchmarks/release-pairs.json), [earlier progressive runs](./benchmarks/browser-pairs.json), [H100 check](./benchmarks/h100-quality.json) and [A100 check](./benchmarks/a100-quality.json). The [scene 4](./benchmarks/parity-4.json), [scene 6](./benchmarks/parity-6.json) and [scene 12](./benchmarks/parity-12.json) reports include full-horizon numerical parity and allocator measurements.
+
+## Cold cancellation and two concurrent visitors
+
+The H100 started with zero allocated runners. One browser began loading a personal image, cancelled during GPU setup and received HTTP 200 on release. A fresh Enter on the same page produced its first marked frame after 117.46s. A turn appeared after 1.24s. Restart acknowledged generation 2 and the session reached the model’s natural last frame. This is one real recovery after cancellation. [Cold recovery](./benchmarks/cold-recovery.json)
+
+A separate private A100 experiment allowed two runners and one player per runner. Two Chrome pages selected different scenes and issued opposite turns. Serverless reported two distinct runners with one in-flight request each. Both pages displayed a frame carrying their input. First display took 62.81s and 5.60s. Latest marked inputs took 2.18s and 1.96s. The visitors ran on the same client machine, and this one overlap tests session isolation and routing. It gives no single-GPU density or steady-state latency estimate. The public demo keeps a one-visitor limit. [Two simultaneous players](./benchmarks/two-players.json)
+
+## Loader memory and startup
+
+The private loader experiment on an H100 kept the CLIP vision tower and VAE encoder used to condition an image. With the pinned checkpoint it omitted CLIP text processing and the conditioning wrapper’s unused decoder. The main generator still needs its own decoder. For scene 4, all 257 visual tokens and three latent positions matched bit for bit in BF16 in both run orders.
+
+| Order | Stock load | Candidate load | Stock first feature extraction | Candidate first feature extraction |
+|---|---:|---:|---:|---:|
+| Stock first | 97.27s | 12.34s | 35.26s | 0.24s |
+| Candidate first | 18.88s | 9.33s | 0.12s | 17.46s |
+
+The stock conditioning modules occupied 2,520.1 MiB above baseline. The smaller loader occupied 1,308.0 MiB in both orders, freeing 1,212.1 MiB. First feature extraction depends heavily on which arm runs first. These timings cover two isolated loader comparisons on one image and a short prefix. The live demo uses the original loader. A release decision needs repeated full-app cold boots, representative images, the full horizon and measured time to first presentation. [Stock first](./benchmarks/vision-stock_first.json) · [Candidate first](./benchmarks/vision-candidate_first.json)
+
+## Queue depth and input delay
+
+These two exploratory comparisons used prefill and the same three uploaded fixtures. Each comparison alternated its arms. Each visit held one key, released it, and observed playback for 12 seconds. The experiment measured the first displayed key-down marker. Keep the two baselines separate.
+
+| Baseline → tested lead | Median key-to-display | Median displayed FPS | Median count of gaps over 500ms per visit |
+|---|---:|---:|---:|
+| 12 → 3 frames | 1,134 → 875ms | 16.53 → 12.18 | 0 → 12 |
+| 12 → 6 frames | 1,130 → 1,433ms | 16.66 → 13.66 | 0 → 0 |
+
+All 12 measured visits activated. A three-frame queue brought the marked input to screen earlier but repeatedly stalled playback. Six frames also reduced cadence in this sample. Both exceeded our 5% maximum allowed median FPS loss. The default stays at twelve. The model generates blocks of up to twelve frames. Future tests can examine action sampling and chunk computation together. [Three-frame study](./benchmarks/queue-three.json) · [Six-frame study](./benchmarks/queue-six.json)
+
+Two earlier harness attempts timed out before Enter or GPU admission. The harness requested config a second time during page startup. Two config responses could establish different device cookies before login. The harness now waits for the normal invite form and submits through the UI. These pre-entry failures are preserved separately. [Initial attempt records](./benchmarks/lead-entry-failures.json)
+
+## Experiment spend and shutdown
+
+Across the four assignment apps, the Serverless usage API showed $6.59 in posted charges at 2026-11-28 00:51:25 UTC. This includes the stock baseline, browser studies, horizontal capacity test and loader comparisons. At 2026-11-28 00:51:24 UTC, each app had zero active runners and zero allocated GPUs. Each warm floor remains zero. [Per-app totals and shutdown checks](./benchmarks/usage.json)

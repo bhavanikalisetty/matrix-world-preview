@@ -54,7 +54,7 @@ Choose a pilot with the customer. Agree on the activation denominator, action-to
 python preview/warm_window.py --minutes 95
 ```
 
-Start the window about 20 minutes before the call. Open the hosted app, play one frame, send one turn, and leave so the seat is free. The operator script polls the CPU service and lightly exercises readiness only while the GPU is idle. Exiting the script stops the pulses. A crash or closed terminal also stops them. The managed warm floor stays at zero.
+If you use uv, `uv run --python 3.12 preview/warm_window.py --minutes 95` starts the same window with its dependencies. Sign in to the fal account first. Start the window about 20 minutes before the call. Open the hosted app, play one frame, send one turn, and leave so the seat is free. The operator script polls the CPU service and lightly exercises readiness only while the GPU is idle. Exiting the script stops the pulses. A crash or closed terminal also stops them. The managed warm floor stays at zero.
 
 ```sh
 fal apps runners matrix-world-preview --state pending setup running idle --json
@@ -72,6 +72,6 @@ npm --prefix preview/web run build
 npm --prefix preview/web test
 ```
 
-The [browser benchmark](tests/BROWSER-BENCH.md) uses a real browser, matched image crops, marked controls and alternating experiment order. The operator-only GPU endpoints `/benchmark` and `/evaluate` compare full conditioning tensors and fixed-seed steering or cadence. Use a dedicated idle runner. Neither endpoint is available through the browser gateway. To repeat the hardware comparison, deploy the same file to a separate private alias with `MATRIX_MACHINE_TYPE=GPU-A100` in the deploy environment. Use a single session on each GPU while comparing. A second session needs private decoder, KV and RNG state plus a scheduler that can meet both users' frame deadlines.
+The [browser benchmark](tests/BROWSER-BENCH.md) uses a real browser, matched image crops, marked controls and alternating experiment order. The operator-only GPU endpoints `/benchmark` and `/evaluate` compare full conditioning tensors and fixed-seed steering or cadence. Use a dedicated idle runner. Neither endpoint is available through the browser gateway. To repeat the hardware comparison, deploy the same file to a separate private alias with `MATRIX_MACHINE_TYPE=GPU-A100` in the deploy environment. Use a single session on each GPU while comparing. The two-player experiment used two A100 runners with one player each. Sharing one GPU would require private decoder, KV and RNG state plus a scheduler that can meet both users' frame deadlines. [Measured cases](../review/public/evidence.md)
 
 [fal WMA browser guide](https://fal.ai/docs/documentation/development/wma-browser) · [Scaling reference](https://fal.ai/docs/documentation/deployment/scale-your-application) · [Serverless billing](https://fal.ai/docs/documentation/serverless/pricing)

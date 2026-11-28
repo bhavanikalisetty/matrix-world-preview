@@ -1,0 +1,12 @@
+{
+  "started": "2026-11-28T00:41:20.567Z",
+  "initialAllocated": 0,
+  "cancelStatus": 200,
+  "cancelled": "2026-11-28T00:41:27.883Z",
+  "returnFirstMs": 117457.40000001788,
+  "inputToDisplayMs": 1243.6000000119238,
+  "reset": "Generation 2",
+  "ended": "World complete. Enter again to start a new one.",
+  "exhausted": true,
+  "finished": "2026-11-28T00:44:54.006Z"
+}

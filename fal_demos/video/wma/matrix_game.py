@@ -1,7 +1,7 @@
 """Matrix-Game 2.0 on fal WMA: a keyboard-controlled world model over WebRTC.
 
 The app loads Skywork's Matrix-Game 2.0 (MIT license), starts from a bundled
-seed image, and streams generated video to the browser. The browser reports
+scene or a private image, and streams generated video to the browser. The browser reports
 held and tapped commands (move and look). The app turns them into the model's
 keyboard and mouse conditioning for each generated chunk.
 """

@@ -1,0 +1,332 @@
+{
+  "settings": {
+    "version": 1,
+    "target": "https://world-preview-lab.vercel.app/",
+    "pairs": 3,
+    "seconds": 12,
+    "relay": false,
+    "headless": true,
+    "controlCheck": false,
+    "variants": {
+      "reference": {
+        "mode": "prefill",
+        "lead": 12,
+        "label": "prefill/lead-12"
+      },
+      "candidate": {
+        "mode": "prefill",
+        "lead": 3,
+        "label": "prefill/lead-3"
+      }
+    },
+    "candidateOnly": false
+  },
+  "runs": [
+    {
+      "pair": 0,
+      "arm": "reference",
+      "variant": "prefill/lead-12",
+      "mode": "prefill",
+      "lead": 12,
+      "noiseSeed": 16001,
+      "startedUtc": "2026-11-28T00:44:56.224Z",
+      "ok": true,
+      "fixtureHash": "8c240282e693e6a1",
+      "firstFrameMs": 7020.8,
+      "controlVerified": true,
+      "inputToDisplayMs": 1113.7,
+      "latestMarkedInputMs": 1192.9,
+      "wmaToFirstFrameMs": 6131.8,
+      "observedFrames": 198,
+      "playableObservationMs": 11772.9,
+      "presentedFps": 16.73,
+      "longestGapMs": 433.4,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.73,
+      "readinessWaitMs": 480,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 6310,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 6974,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 13982,
+          "measurement": null
+        }
+      ],
+      "finishedUtc": "2026-11-28T00:45:15.838Z"
+    },
+    {
+      "pair": 0,
+      "arm": "candidate",
+      "variant": "prefill/lead-3",
+      "mode": "prefill",
+      "lead": 3,
+      "noiseSeed": 16001,
+      "startedUtc": "2026-11-28T00:45:15.840Z",
+      "ok": true,
+      "fixtureHash": "8c240282e693e6a1",
+      "firstFrameMs": 6689.7,
+      "controlVerified": true,
+      "inputToDisplayMs": 874.8,
+      "latestMarkedInputMs": 1753.9,
+      "wmaToFirstFrameMs": 5954.7,
+      "observedFrames": 152,
+      "playableObservationMs": 11956,
+      "presentedFps": 12.63,
+      "longestGapMs": 566.6,
+      "gapsOver500ms": 12,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 5.79,
+      "readinessWaitMs": 364,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 6012,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 6657,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 16206,
+          "measurement": null
+        }
+      ],
+      "finishedUtc": "2026-11-28T00:45:35.123Z"
+    },
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "variant": "prefill/lead-3",
+      "mode": "prefill",
+      "lead": 3,
+      "noiseSeed": 16002,
+      "startedUtc": "2026-11-28T00:45:35.127Z",
+      "ok": true,
+      "fixtureHash": "c9a80a915e3b97c0",
+      "firstFrameMs": 6657.2,
+      "controlVerified": true,
+      "inputToDisplayMs": 818,
+      "latestMarkedInputMs": 1713.5,
+      "wmaToFirstFrameMs": 5935.2,
+      "observedFrames": 147,
+      "playableObservationMs": 11987.3,
+      "presentedFps": 12.18,
+      "longestGapMs": 616.7,
+      "gapsOver500ms": 12,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 3.2,
+      "readinessWaitMs": 304,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 6059,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 6640,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 16151,
+          "measurement": null
+        }
+      ],
+      "finishedUtc": "2026-11-28T00:45:54.287Z"
+    },
+    {
+      "pair": 1,
+      "arm": "reference",
+      "variant": "prefill/lead-12",
+      "mode": "prefill",
+      "lead": 12,
+      "noiseSeed": 16002,
+      "startedUtc": "2026-11-28T00:45:54.288Z",
+      "ok": true,
+      "fixtureHash": "c9a80a915e3b97c0",
+      "firstFrameMs": 6635.9,
+      "controlVerified": true,
+      "inputToDisplayMs": 1137.9,
+      "latestMarkedInputMs": 1300.7,
+      "wmaToFirstFrameMs": 5796.9,
+      "observedFrames": 197,
+      "playableObservationMs": 11859.4,
+      "presentedFps": 16.53,
+      "longestGapMs": 433.3,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 1,
+      "firstFrameSeedLumaMae": 3.2,
+      "readinessWaitMs": 393,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 5970,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 6617,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 13697,
+          "measurement": null
+        }
+      ],
+      "finishedUtc": "2026-11-28T00:46:13.686Z"
+    },
+    {
+      "pair": 2,
+      "arm": "reference",
+      "variant": "prefill/lead-12",
+      "mode": "prefill",
+      "lead": 12,
+      "noiseSeed": 16003,
+      "startedUtc": "2026-11-28T00:46:13.688Z",
+      "ok": true,
+      "fixtureHash": "6d7d4b0232b24ba3",
+      "firstFrameMs": 6880.4,
+      "controlVerified": true,
+      "inputToDisplayMs": 1134,
+      "latestMarkedInputMs": 1277.4,
+      "wmaToFirstFrameMs": 5986.4,
+      "observedFrames": 194,
+      "playableObservationMs": 11828.7,
+      "presentedFps": 16.32,
+      "longestGapMs": 450,
+      "gapsOver500ms": 0,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.97,
+      "firstFrameSeedLumaMae": 8.62,
+      "readinessWaitMs": 488,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 6203,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 6852,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 13934,
+          "measurement": null
+        }
+      ],
+      "finishedUtc": "2026-11-28T00:46:33.304Z"
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "variant": "prefill/lead-3",
+      "mode": "prefill",
+      "lead": 3,
+      "noiseSeed": 16003,
+      "startedUtc": "2026-11-28T00:46:33.308Z",
+      "ok": true,
+      "fixtureHash": "6d7d4b0232b24ba3",
+      "firstFrameMs": 9020.9,
+      "controlVerified": true,
+      "inputToDisplayMs": 1801.4,
+      "latestMarkedInputMs": 1762.4,
+      "wmaToFirstFrameMs": 6038.9,
+      "observedFrames": 146,
+      "playableObservationMs": 11974.5,
+      "presentedFps": 12.11,
+      "longestGapMs": 616.6,
+      "gapsOver500ms": 11,
+      "hidden": false,
+      "firstFrameSeedLumaCorrelation": 0.97,
+      "firstFrameSeedLumaMae": 8.79,
+      "readinessWaitMs": 2560,
+      "runnerTimings": [
+        {
+          "stage": "prepare world",
+          "msFromEnter": 8293,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 8960,
+          "measurement": null
+        },
+        {
+          "stage": "generate chunk",
+          "msFromEnter": 18639,
+          "measurement": null
+        }
+      ],
+      "finishedUtc": "2026-11-28T00:46:54.852Z"
+    }
+  ],
+  "controls": null,
+  "summary": {
+    "intendedAttempts": 6,
+    "activated": 6,
+    "completePairs": 3,
+    "pairedMetrics": {
+      "firstFrameMs": {
+        "pairs": 3,
+        "referenceMedian": 6880.4,
+        "candidateMedian": 6689.7,
+        "medianPairedDelta": 21.3
+      },
+      "inputToDisplayMs": {
+        "pairs": 3,
+        "referenceMedian": 1134,
+        "candidateMedian": 874.8,
+        "medianPairedDelta": -238.9
+      },
+      "presentedFps": {
+        "pairs": 3,
+        "referenceMedian": 16.53,
+        "candidateMedian": 12.18,
+        "medianPairedDelta": -4.21
+      },
+      "longestGapMs": {
+        "pairs": 3,
+        "referenceMedian": 433.4,
+        "candidateMedian": 616.6,
+        "medianPairedDelta": 166.6
+      },
+      "gapsOver500ms": {
+        "pairs": 3,
+        "referenceMedian": 0,
+        "candidateMedian": 12,
+        "medianPairedDelta": 12
+      }
+    },
+    "referenceVariant": "prefill/lead-12",
+    "candidateVariant": "prefill/lead-3",
+    "referenceMedianMs": 6880.4,
+    "candidateMedianMs": 6689.7,
+    "eagerMedianMs": null,
+    "progressiveMedianMs": null,
+    "reductionInMediansPct": 2.77,
+    "medianPairedReductionPct": -0.32,
+    "note": "Session first frame includes admission, signaling and generation. Runs contain a separate browser interval starting when WMA negotiation begins. An operator must verify warm capacity for a warm-run claim."
+  },
+  "browserVersion": "158.0.8127.37"
+}

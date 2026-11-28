@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fal==1.82.1", "httpx>=0.27,<1"]
+# ///
 """Keep one private demo available for a bounded window without changing its warm floor."""
 
 import argparse
