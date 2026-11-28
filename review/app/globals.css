@@ -272,10 +272,6 @@ h3 {
   font-weight: 540;
   text-decoration-color: #87907e;
 }
-.source span {
-  display: inline-block;
-  text-decoration: none;
-}
 .takeaway {
   font-size: clamp(17px, 1.47vw, 23px);
   letter-spacing: -0.02em;
@@ -485,19 +481,9 @@ h3 {
   font-size: clamp(14px, 1.22vw, 19px);
   font-weight: 580;
 }
-.recovery-test ol {
-  margin-top: 8px;
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px clamp(8px, 1.4vw, 23px);
+.recovery-test p {
+  margin-top: 6px;
   font-size: clamp(16px, 1.45vw, 22px);
-}
-.recovery-test li + li::before {
-  content: "→" / "";
-  margin-right: clamp(8px, 1.4vw, 23px);
-  color: var(--muted);
 }
 .policy td small {
   display: block;
@@ -973,64 +959,143 @@ dialog nav a span {
     max-width: 100px;
   }
 }
-.market-matrix {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  margin-top: clamp(20px, 3.4vh, 38px);
-  font-size: clamp(16px, 1.4vw, 23px);
-  line-height: 1.32;
-  text-align: left;
+.position-map {
+  margin: clamp(16px, 2.8vh, 32px) auto 0;
+  max-width: 1150px;
+  font-size: clamp(16px, 1.45vw, 24px);
+  line-height: 1.22;
 }
-.market-matrix caption {
-  text-align: left;
-  font-size: 0.9em;
-  margin-bottom: 8px;
-  font-weight: 600;
+.model-axis,
+.delivery-axis {
+  color: #4b5445;
+  font-size: clamp(13px, 1.04vw, 17px);
+  font-weight: 560;
 }
-.market-matrix th,
-.market-matrix td {
-  padding: clamp(11px, 2vh, 20px) clamp(6px, 1.15vw, 18px);
-  border: 1px solid var(--line);
-  vertical-align: middle;
-}
-.market-matrix thead th {
-  background: #f1f2ec;
-  font-weight: 550;
-  font-size: 0.92em;
-  text-wrap: balance;
-}
-.market-matrix th:first-child {
-  width: 19%;
-}
-.market-matrix tbody th,
-.market-matrix strong {
-  font-weight: 600;
-}
-.market-matrix .empty-cell {
+.model-axis {
   text-align: center;
-  color: var(--muted);
 }
-.market-matrix .map-today {
+.model-axis.upper {
+  padding-bottom: 6px;
+}
+.model-axis.lower {
+  padding-top: 6px;
+}
+.map-plane {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 1fr);
+  height: clamp(230px, 35vh, 355px);
+}
+.map-plane::before,
+.map-plane::after {
+  content: "";
+  position: absolute;
+  background: #87917e;
+  pointer-events: none;
+}
+.map-plane::before {
+  inset: 0 auto 0 50%;
+  width: 1px;
+}
+.map-plane::after {
+  inset: 50% 0 auto;
+  height: 1px;
+}
+.delivery-axis {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--paper);
+  z-index: 1;
+}
+.delivery-axis.endpoint {
+  left: 0;
+  padding-right: 10px;
+}
+.delivery-axis.session {
+  right: 0;
+  padding-left: 10px;
+}
+.map-quarter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: clamp(12px, 4.3vw, 72px);
+}
+.map-names {
+  display: grid;
+  gap: 0.6em;
+}
+.map-names span {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.map-names span::before {
+  content: "";
+  width: 0.33em;
+  height: 0.33em;
+  flex: none;
+  border-radius: 50%;
+  background: #565d53;
+}
+.interactive-quarter {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.65em;
+  padding-right: clamp(6px, 2vw, 30px);
+}
+.wma-move {
+  display: flex;
+  align-items: center;
+}
+.wma-move strong {
+  font-weight: 620;
+  padding: 0.35em 0.55em;
+  font-size: 0.96em;
+  line-height: 1.16;
+}
+.wma-current {
   background: var(--wash);
+  border: 1px solid #869d68;
 }
-.market-matrix .map-next {
-  background: #f0ecfc;
-  border: 2px dashed #77639f;
+.wma-target {
+  background: #f2eefb;
+  border: 1.5px dashed #735f9c;
 }
-@media (max-width: 620px) {
-  .market-matrix {
-    font-size: clamp(12px, 2.95vw, 16px);
+.wma-move i {
+  min-width: 8px;
+  flex: 1;
+  border-top: 1.5px dashed #735f9c;
+}
+@media (max-width: 700px) {
+  .map-quarter {
+    padding-inline: clamp(4px, 2.6vw, 18px);
   }
-  .market-matrix thead th {
-    text-wrap: wrap;
+  .interactive-quarter {
+    padding-right: 1px;
   }
-  .market-matrix th,
-  .market-matrix td {
-    padding: 9px 3px;
+  .position-map {
+    font-size: clamp(13px, 2.6vw, 17px);
   }
-  .market-matrix th:first-child {
-    width: 19%;
+  .wma-move strong {
+    max-width: 46%;
+    padding: 0.3em;
+    text-wrap: balance;
+  }
+  .delivery-axis {
+    font-size: clamp(12px, 2.6vw, 15px);
+  }
+  .delivery-axis.endpoint {
+    padding-right: 4px;
+  }
+  .delivery-axis.session {
+    padding-left: 4px;
+  }
+  .map-plane {
+    height: clamp(230px, 38vh, 318px);
   }
 }
 .appendix-index {

@@ -17,7 +17,6 @@ function LinkOut({ href, children }: { href: string; children: ReactNode }) {
       rel={external ? "noreferrer" : undefined}
     >
       {children}
-      {external && <span aria-hidden="true"> ↗</span>}
     </a>
   );
 }
@@ -49,61 +48,48 @@ function Market() {
   return (
     <>
       <Title>Where fal can win</Title>
-      <p className="lead">
-        A studio wants players to open a link, press a key and see its model
-        respond.
-      </p>
-      <table className="market-matrix">
-        <caption>
-          What the platform provides <span aria-hidden="true">→</span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Whose model?</th>
-            <th scope="col">Model API</th>
-            <th scope="col">Live browser session</th>
-            <th scope="col">Recovery and cost per playable minute</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Catalog model</th>
-            <td>
-              Higgsfield
-              <br />
-              fal Model APIs
-            </td>
-            <td>fal Worlds</td>
-            <td className="empty-cell">
-              <span aria-label="No example shown">·</span>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Studio’s own model</th>
-            <td>
-              Modal
-              <br />
-              Baseten
-            </td>
-            <td className="map-today">
-              <strong>fal WMA today</strong>
-              <br />
-              Daydream Scope
-            </td>
-            <td className="map-next">
-              <strong>Proposed for fal</strong>
-              <br />
-              Built-in retries and session costs
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <figure
+        className="position-map"
+        role="img"
+        aria-label="Market positioning. The vertical axis runs from catalog models to a studio’s own model. The horizontal axis runs from model endpoints to managed player sessions. Higgsfield and fal Model APIs offer catalog endpoints. fal Worlds offers live catalog sessions. Modal and Baseten host a studio’s model. Daydream Scope and fal WMA stream a studio’s model. The proposed WMA adds recovery and cost per playable minute."
+      >
+        <div className="model-axis upper">Studio’s own model</div>
+        <div className="map-plane" aria-hidden="true">
+          <span className="delivery-axis endpoint">Model endpoint</span>
+          <span className="delivery-axis session">Managed player session</span>
+          <div className="map-quarter">
+            <div className="map-names">
+              <span>Modal</span>
+              <span>Baseten</span>
+            </div>
+          </div>
+          <div className="map-quarter interactive-quarter">
+            <div className="wma-move">
+              <strong className="wma-current">fal WMA today</strong>
+              <i aria-hidden="true" />
+              <strong className="wma-target">Proposed WMA</strong>
+            </div>
+            <div className="map-names">
+              <span>Daydream Scope</span>
+            </div>
+          </div>
+          <div className="map-quarter">
+            <div className="map-names">
+              <span>Higgsfield</span>
+              <span>fal Model APIs</span>
+            </div>
+          </div>
+          <div className="map-quarter">
+            <div className="map-names">
+              <span>fal Worlds</span>
+            </div>
+          </div>
+        </div>
+        <div className="model-axis lower">Catalog model</div>
+      </figure>
       <p className="takeaway">
-        I’d compare{" "}
-        <b>
-          how many players get in, how fast the world responds and what each
-          minute of play costs.
-        </b>
+        <b>fal already streams a studio’s model.</b> I’d add cold-start recovery
+        and show studios what each minute of play costs.
       </p>
       <div className="references">
         <LinkOut href="/appendix/market/">
@@ -230,14 +216,10 @@ function Sessions() {
       </div>
       <figure className="recovery-test">
         <figcaption>Cold-start recovery test</figcaption>
-        <ol>
-          <li>Cancel during setup</li>
-          <li>Re-enter</li>
-          <li>
-            See the first frame <b>117 s later</b>
-          </li>
-          <li>Steer</li>
-        </ol>
+        <p>
+          I cancelled during setup and tried again. The first frame appeared{" "}
+          <b>117 seconds later</b>, and I could steer.
+        </p>
       </figure>
       <p className="takeaway">
         The client now polls until the runner is ready, then opens WebRTC. A
@@ -400,18 +382,18 @@ function Close() {
       <div className="closing-results">
         <section>
           <h3>Time to first frame</h3>
-          <p className="closing-value">16.7s → 6.9s</p>
+          <p className="closing-value">6.9 s</p>
           <p>
-            Measured on a warm H100. Prefill cut the median wait by 59%.
-            Steering still took 1.09 s.
+            Down from 16.7 s on a warm H100, a 59% reduction. Steering still
+            took 1.09 s.
           </p>
         </section>
         <section>
           <h3>Cold starts per 100 visits</h3>
-          <p className="closing-value">100 → 25</p>
+          <p className="closing-value">25</p>
           <p>
-            Simulated with 75 short gaps between visits. A five-minute idle
-            timeout also saved $10.02 in GPU costs.
+            Down from 100 in the simulation. With 75 short gaps between visits,
+            the five-minute timeout also saved $10.02.
           </p>
         </section>
       </div>

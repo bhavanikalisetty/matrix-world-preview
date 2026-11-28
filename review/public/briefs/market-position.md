@@ -1,6 +1,6 @@
 # Where fal competes for a world-model deployment
 
-A studio choosing a video API can buy finished clips. A lab with its own model needs a place to run it. A studio inviting players also needs a two-way session, recovery when the connection fails and a way to price a minute of play. The map compares whose model runs with what the product provides. A platform can appear in more than one cell. The dashed cell marks work I propose for fal. Blank cells carry no competitive claim. [fal Model APIs and WMA](https://fal.ai/inference) · [fal Worlds](https://fal.ai/worlds)
+A studio choosing a video API can buy finished clips. A lab with its own model needs a place to run it. A studio inviting players also needs a two-way session, recovery when the connection fails and a way to price a minute of play. On the map, the vertical axis distinguishes a studio’s own model from a catalog model. The horizontal axis shows how much of the player session the product manages. Positions group documented offerings. The dashed line connects fal WMA today to the proposed addition of cold-start recovery and cost per playable minute. [fal Model APIs and WMA](https://fal.ai/inference) · [fal Worlds](https://fal.ai/worlds)
 
 | What the team needs | What the public products offer | What to compare in a trial |
 |---|---|---|
