@@ -1,88 +1,81 @@
 # Running RL with fal credits
 
-In my Matrix-Game case study, I proposed running headless rollouts and policy training on fal Compute ([pilot brief](/appendix/replay-to-training/)). That study only tested live serving and fixed action replays.
+Follow-up to my Matrix-Game Compute brief ([pilot brief](/appendix/replay-to-training/)). I spent the remaining ~$80 in fal credits running a full post-training loop for `Qwen/Qwen3.5-9B` (SFT, on-policy RL, teacher data collection, and checkpoint evaluation across live headless-Chrome tasks).
 
-Afterwards, I spent the remaining ~$80 in fal credits on a live-browser post-training loop for `Qwen/Qwen3.5-9B` (SFT and on-policy RL), calling hosted teacher and baseline models through fal's OpenRouter gateway.
+**Main takeaway (fal vs Modal):** fal won the hosted inference calls ($71.07 logged on fal OpenRouter for teacher rollouts and baseline model inference), while Modal won every custom GPU job (~$16 for SFT, online RL, and serving my trained checkpoints on vLLM) even while fal credits were still in the account.
 
-Here is where fal worked well, why the custom GPU training and checkpoint-serving evals moved to Modal, and six changes that would keep RL teams on fal end to end.
+## Where each step ran: fal vs Modal
 
-## Where the credits went
-
-| Workload | Platform | Spend | What happened |
+| Pipeline step | Ran on | Cost | Why that platform won |
 |---|---|---:|---|
-| Teacher trajectory collection (249 episodes, 92 verified passes) | fal OpenRouter (`qwen3.8-max`, `deepseek-v4.1-flash`) | $54.86 | Worked well through one key. After I fixed browser UI blockers, `qwen3.8-max` ran $0.12–$0.26 per episode. `deepseek-v4.1-flash` collected 11 passing L2 traces for $0.50 ($0.028/ep). |
-| Open-model baselines via router (60 episodes across 3 models) | fal OpenRouter (`deepseek-v4.1-flash`, `glm-5.3-flash`, `qwen-3.5-397b`) | $4.43 | Fast and cheap. `deepseek-v4.1-flash` ($0.71) and `glm-5.3-flash` ($0.80) ran $0.026–$0.038 per episode across 24 tasks; `qwen-3.5-397b` ran $2.92 across 12. |
-| Closed-model calls via router (12 episodes across 3 models) | fal OpenRouter (`claude-fable-5-2`, `gpt-6.2-astra`, `gemini-4-neon`) | $11.78 | Expensive on long multi-turn context. `claude-fable-5-2` cost $0.259/step on short 8-step runs via router, versus $0.134/step on Anthropic's native cached API for 21-step runs. |
-| Early diagnostic probes and retries | fal OpenRouter | ~$9.00 | Single-episode schema, vision, and timeout checks before full sweeps (~$1.45 credit left). |
-| Stage 1 SFT, two RL runs, and 24-task vLLM evals (`Qwen3.5-9B`, `Qwen3.8-27B`) | Modal (1× H100, 1× B200) | ~$16.00 | 6-min SFT (~$0.65), H100 RL ($6.81), B200 RL ($6.69), and 4-min vLLM evals ($0.46–$0.79). Every job tore down to zero GPUs on exit. |
+| Teacher rollouts and open-model baselines | fal OpenRouter | $59.29 | One key across Qwen, DeepSeek, and GLM. Fast and cheap on open models ($0.026–$0.26/ep). |
+| SFT and on-policy RL training (6–65 min, 1× H100/B200) | Modal | ~$14.15 | Single-command per-second jobs, mounted weight/kernel volumes, and auto-teardown to zero GPUs. fal only had stateless Serverless or manual hourly Compute. |
+| Serving my trained checkpoints for evals (4 min vLLM) | Modal | ~$2.00 | Warm cached weights and per-second shutdown ($0.46–$0.79 per 24-task eval). Avoided Serverless cold-boot timeouts and idle GPU tails. |
+| Long multi-turn closed-model baselines (20+ turns) | Native API | $0.134/st | Moved off fal OpenRouter ($0.259/step) because direct API prompt caching cut per-step cost nearly in half. |
 
-The RL pipeline worked. On 24 unseen live-Chrome tasks across four difficulty tiers, `Qwen/Qwen3.5-9B` climbed from 0/24 strict pass (base) to 2/24 (SFT) to 3/24 (100% on Frontier L1, 3.4× gated reward, 95% paired bootstrap CI [+0.005, +0.243]) in RL round 1. In round 2, the same 9B model passed a sealed out-of-distribution L2 task, the only Qwen model I tested (9B, 27B, or 397B) to pass an L2 task on that split.
+## Main focus: three gaps that moved GPU jobs to Modal
 
-The product lesson for fal is blunt. **fal won the API-routed data and open-model eval spend, then lost the GPU training and vLLM eval spend to Modal while I still had fal credits in the account.**
+### 01. Per-second GPU jobs between Serverless and Compute
 
-## Six changes for RL and agent teams
+RL post-training and checkpoint evaluation sit between fal's two GPU products. Serverless targets stateless serving, where my cold H100 boot took 5m 07s–11m 47s and timed out the proxy at 5m 03s ([cold-start data](/appendix/cold-starts/)). Compute targets manually provisioned, hourly billed clusters. My loop needed bursts of 4–70 minutes on one GPU, then instant shutdown to zero. On Modal, a persistent volume kept base weights and Triton kernels warm, bringing a full 24-task vLLM eval to $0.46.
 
-### 1. Add per-second ephemeral GPU jobs between Serverless and Compute
+**Build:** Ship a single-command `fal jobs run` (and Python SDK) primitive billed per second, backed by mounted persistent volumes and automatic teardown on exit or dollar cap.
 
-RL post-training falls into the gap between fal's two GPU products. fal Serverless targets stateless request/response inference. In my Matrix-Game test, a cold H100 boot took 5m 07s to 11m 47s while the proxy timed out at 5m 03s ([cold-start data](/appendix/cold-starts/)). fal Compute targets manually provisioned, hourly billed clusters.
+### 02. Co-located rollout and training images
 
-My RL loop ran in bursts of 4 to 70 minutes on one GPU: 6-minute SFT, 4-minute 24-task vLLM eval, 65-minute on-policy RL run, then instant shutdown to zero GPUs. On Modal, a persistent volume kept base weights, LoRA adapters, and compiled Triton kernels warm between jobs, cutting a full 24-task eval to $0.46.
+Naive PyTorch `model.generate()` without cross-turn KV-cache reuse took 19 minutes ($1.51) for one 8-path batch and hit my $3.00 stop-loss before step 1 finished backward. Moving rollouts onto vLLM with prefix caching and sleep/wake weight handoff on one H100 cut each batch to 39–68s (over 15× faster).
 
-**Build this:** Ship a single-command `fal jobs run` (and Python SDK) primitive billed per second, backed by mounted persistent volumes and automatic teardown on exit or dollar cap. Without warm volumes and automatic teardown, teams pay startup tax on every short experiment and train elsewhere.
+- `causal-conv1d` failed silently during image build and fell back to slow reference PyTorch conv1d.
+- Moving H100 to B200 broke `flashinfer` looking for `nvcc` until I forced `--attention-backend FLASH_ATTN`.
+- Hybrid Mamba/GDN weights (`Qwen/Qwen3.8-27B`) failed on default `max_num_seqs=1024` until capped to `max(16, batch_size * 4)`.
 
-### 2. Ship co-located rollout and training images
+**Build:** Publish pre-verified RL base images per GPU family (H100, H200, B200) with matching CUDA, PyTorch, vLLM, `flash-attn`, and `causal-conv1d` binaries, plus a sleep/wake LoRA sync template.
 
-Online RL spends most of its wall clock generating rollouts. Naive PyTorch `model.generate()` without cross-turn KV-cache reuse took 19 minutes ($1.51) for one 8-path browser batch and tripped my $3.00 stop-loss before step 1 finished backward. Moving rollouts onto vLLM with prefix caching and sleep/wake weight handoff on the same H100 cut each batch from 19 minutes to 39–68 seconds, over 15× faster.
+### 03. Prompt caching through the OpenRouter gateway
 
-Every GPU switch still broke something in the container:
+Multi-turn agents resend the same system instructions, tool schema, and growing page state on every turn (20K–60K tokens by turn 15). Through fal's OpenAI-compatible router, Claude cost $0.259/step ($6.22 across 24 steps on short runs). On Anthropic's native API with ephemeral cache breakpoints, the same model cost $0.134/step ($19.77 across 148 steps on 21-step runs). That is 48% cheaper per step on episodes nearly three times as long.
 
-- `causal-conv1d` failed silently during image build and fell back to slow reference PyTorch `conv1d`.
-- Moving from H100 to B200 broke `flashinfer` looking for `nvcc` until I forced `--attention-backend FLASH_ATTN`.
-- Evaluating hybrid Mamba/GDN weights (`Qwen/Qwen3.8-27B`) on an 80 GiB GPU failed on vLLM's default `max_num_seqs=1024` until I capped it to `max(16, batch_size * 4)`.
+**Build:** Forward provider cache controls through `fal.run/openrouter/router` (or expose native Anthropic and Gemini wire formats under `FAL_KEY`) and return `cached_tokens` next to exact dollar `usage.cost`.
 
-**Build this:** Publish pre-verified RL base images per GPU family (H100, H200, B200) with matching CUDA, PyTorch, vLLM, `flash-attn`, and `causal-conv1d` binaries, plus a working template for co-located sleep/wake rollouts and fast LoRA weight sync.
+## Supporting fixes: operational friction across runs
 
-### 3. Pass prompt caching through `fal.run/openrouter/router`
+### 04. Hard spend caps and live balance in the API
 
-Multi-turn browser agents resend the same system instructions, tool schema, and growing page history on every turn, reaching 20K to 60K tokens by turn 15.
+Running 249 teacher episodes and multi-model router calls forced me to write a local reservation ledger with worst-case token bounds. One run still burned $12.38 before I spotted a 154-char UI truncation bug that a 6-episode ($1.50) pilot would have caught. When credits dropped near zero mid-sweep, in-flight runs failed hard instead of draining cleanly.
 
-Through fal's OpenAI-compatible router, `claude-fable-5-2` cost $0.259 per step ($6.22 across 24 steps on three short L1 runs). On Anthropic's native API with `cache_control: {"type": "ephemeral"}`, the same model cost $0.134 per step ($19.77 across 148 steps on seven 21-step L2–L4 runs). That is 48% cheaper per step on runs nearly three times as long.
+**Build:** Add `X-Fal-Max-Budget-Usd`, `GET /v1/account/balance`, and a `fal-cost-usd` response header tied to the [serving cost view](/appendix/serving-cost/).
 
-**Build this:** Forward provider prompt-cache controls through `fal.run/openrouter/router` (or support native Anthropic and Gemini wire formats under `FAL_KEY`) and return `cached_tokens` next to exact dollar `usage.cost` in every response. Without prefix caching, multi-turn agent evals burn credits 2–4× faster than calling providers directly.
+### 05. Async timeouts, key scopes, and zero-GPU checks
 
-### 4. Put hard dollar caps, live balance, and per-call spend in the API
+The same three operational bugs appeared in both Matrix-Game WMA and my browser-agent runs: synchronous timeouts (5m 03s proxy cutoff during an 11m 47s boot; `httpx.ReadTimeout` on laptop sleep losing $0.35), submit-only keys returning 404 on status/result ([release checks](/appendix/release-checks/)), and no instant zero-GPU check after closing a session.
 
-Running 249 teacher episodes and six-model evals forced me to write my own local reservation ledger (`CostLedger`) with worst-case token bounds, pre-call journaling, and hard stop flags (`--max-budget-usd`, `--max-episode-usd`). One sweep still burned $12.38 before I spotted a 154-character UI truncation bug that a 6-episode ($1.50) pilot would have caught. When credits ran low mid-sweep, in-flight episodes hit hard errors instead of draining cleanly.
+**Build:** Default long boots and rollouts to async polling with resume, ship a `submit + read + cancel` key preset, and add one low-latency zero-GPU check across `fal apps` and `fal jobs`.
 
-**Build this:** Add three primitives across the router and Serverless:
+### 06. Co-located CPU workers, forkable state, and eval gates
 
-1. A per-key or per-request spend ceiling (`X-Fal-Max-Budget-Usd`) that rejects new turns cleanly once hit.
-2. A fast `GET /v1/account/balance` endpoint so harnesses can budget before launching a wave.
-3. A `fal-cost-usd` response header on every call, reconciled to the per-window usage view from my [serving cost brief](/appendix/serving-cost/).
+Both Matrix-Game (video world model) and my RL harness (ten live Chrome apps) need the same contract underneath: `reset(seed)`, `step(action)`, fast fork, and an independent verifier. During RL, a 6-vertical dev sentinel caught an over-aggressive step (`lr=1.2e-5`, ~23% weight shift, `pass@4` down 83% to 17%) and rolled it back. Strictly on-policy updates (`lr=2e-6`, 2.44% shift across 248 layers) produced the winning checkpoint.
 
-### 5. Fix long timeouts, key scopes, and zero-GPU checks
-
-The same three operational gaps showed up in both Matrix-Game WMA and my browser-agent RL runs:
-
-- **Synchronous timeouts:** In Matrix-Game, the proxy timed out at 5m 03s while the cold runner kept booting until 11m 47s. In my browser-agent runs, a laptop sleep caused an `httpx.ReadTimeout` mid-collection ($0.35 lost before resuming from a local checkpoint). Long boots and multi-turn rollouts need async job handles with polling and resume by default.
-- **Key scopes:** In Matrix-Game, a submit-only key created a job, then returned 404 when reading status or results ([quick-start checks](/appendix/release-checks/)). Ship a documented `submit + read + cancel` preset for server-side harnesses.
-- **Zero-GPU verification:** After every Modal job, my final check confirmed zero running containers. In Matrix-Game, closing the viewer did not prove the GPU stopped billing. Give `fal apps` and `fal jobs` one low-latency CLI and API check that guarantees active GPUs equal zero.
-
-### 6. Co-locate CPU environment workers with GPUs
-
-Matrix-Game and a browser-agent benchmark look different on the surface. One streams video frames from a world model, and the other drives ten live Chrome apps. Underneath, both need the exact same environment contract: `reset(seed)`, `step(action)`, fast snapshot/fork, and an independent verifier.
-
-In my RL runs, a 6-vertical dev sentinel caught an over-aggressive step (`lr=1.2e-5`, two updates per batch) that moved `lora_B` by ~23% and dropped `pass@4` from 83% to 17%, then rolled it back automatically. Tightening to strictly on-policy updates (`lr=2e-6`, `updates_per_batch=1`, `kl_beta=0.12`) shifted `lora_B` by 2.44% across 248 layers and produced the winning checkpoint.
-
-**Build this:** Let teams run lightweight CPU environment workers (Playwright browsers, robotics sims, or WMA world models) in the same region as their GPU rollout server, with copy-on-write fork support and a held-out eval gate that compares candidate checkpoints before promoting weights back to Serverless.
+**Build:** Co-locate lightweight CPU environment workers (Playwright, robotics sims, or WMA) beside GPU rollout servers with fork support and an eval gate before promoting weights to Serverless.
 
 ## What I would ship first
 
 | # | Deliverable | Owner | Acceptance check |
 |---:|---|---|---|
-| 1 | Ephemeral GPU jobs and warm volumes (`fal jobs run`, per-second billing, auto-teardown) | Compute + Serverless | Run a 6-minute SFT job and a 4-minute vLLM eval on cached weights. Verify zero active GPUs within 30s of exit and billed seconds matching runtime. |
-| 2 | Router prompt caching (`cache_control` passthrough, `cached_tokens`, `fal-cost-usd`) | Router / Model APIs | Run a 20-step agent episode on Claude through `FAL_KEY`. Verify per-step cost stays within 10% of the native cached API. |
-| 3 | Live budget and balance API (`GET /v1/account/balance`, `X-Fal-Max-Budget-Usd`) | Billing + API Platform | Run a parallel sweep with a $5.00 cap. Verify in-flight calls settle cleanly and total spend stops at the cap plus one bounded turn. |
-| 4 | Verified RL base images (H100/H200/B200 PyTorch, vLLM sleep/wake, `flash-attn`, `causal-conv1d`) | Applied Inference + DX | Boot one H100 and one B200 job from the template. Complete one rollout, one LoRA update, and one held-out eval gate with zero kernel fallbacks or `nvcc` errors. |
+| 01 | Ephemeral GPU jobs and warm volumes | Compute + Serverless | Run a 6-min SFT job and 4-min vLLM checkpoint eval on cached weights. Verify zero GPUs within 30s of exit and billed seconds matching runtime. |
+| 02 | Router prompt caching | Router / Model APIs | Run a 20-step Claude episode through `FAL_KEY`. Verify per-step cost stays within 10% of the native cached API. |
+| 03 | Live budget and balance API | Billing + API Platform | Run a parallel sweep with a $5.00 cap. Verify in-flight calls settle cleanly and spend stops at the cap plus one bounded turn. |
+| 04 | Verified RL base images | Applied Inference + DX | Boot one H100 and one B200 job from the template. Complete a rollout, LoRA update, and eval gate with zero kernel fallbacks or `nvcc` errors. |
 
-The router already makes fal an easy place to collect teacher traces and compare open models through one key. Closing the gap between Serverless and Compute with per-second jobs, warm volumes, prompt caching, and hard spend caps is what turns evaluation credits into recurring GPU training spend on fal.
+## Supporting evidence: credit ledger and RL outcome
+
+| Workload | Platform | Spend | Observed outcome |
+|---|---|---:|---|
+| Teacher rollouts (249 eps, 92 passes) | fal OpenRouter | $54.86 | `qwen3.8-max` ran $0.12–$0.26/ep after UI fixes; `deepseek-v4.1-flash` collected 11 passing L2 traces for $0.50. |
+| Open-model baseline inference (60 eps, 3 models) | fal OpenRouter | $4.43 | DeepSeek ($0.71) and GLM ($0.80) ran $0.026–$0.038/ep across 24 tasks; Qwen-397B ran $2.92 across 12. |
+| Closed-model baseline inference (12 eps, 3 models) | fal OpenRouter | $11.78 | Claude ran $0.259/step on 8-step runs via router vs $0.134/step on native cached 21-step runs. |
+| Early probes and retries | fal OpenRouter | ~$9.00 | Schema, vision, and timeout checks before full sweeps (~$1.45 remaining). |
+| Custom GPU jobs: SFT, RL, and vLLM evals | Modal H100 / B200 | ~$16.00 | 6-min SFT (~$0.65), H100 RL ($6.81), B200 RL ($6.69), 4-min checkpoint evals ($0.46–$0.79). |
+
+RL result: on 24 unseen live-Chrome tasks across four tiers, `Qwen/Qwen3.5-9B` rose from 0/24 strict pass (base) to 2/24 (SFT) to 3/24 (100% on Frontier L1, 3.4× gated reward, 95% CI [+0.005, +0.243]) in round 1. Round 2 passed a sealed out-of-distribution L2 task, the only Qwen model tested (9B, 27B, or 397B) to pass L2 on that split.
+
+The OpenRouter gateway already makes fal an easy place to run hosted teacher rollouts and open-model baselines through one key. Closing the gap between Serverless and Compute with per-second GPU jobs, warm volumes, prompt caching, and hard spend caps is how fal wins the training and custom checkpoint-serving spend back from Modal.

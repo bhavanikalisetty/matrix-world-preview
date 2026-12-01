@@ -4,7 +4,7 @@ import "./rl.css";
 export const metadata: Metadata = {
   title: "Running RL with fal credits | fal Serverless × WMA",
   description:
-    "Field notes from spending ~$80 in fal credits on a live-browser RL pipeline, and six changes that would keep RL training on fal.",
+    "Field notes comparing fal and Modal across a real browser-agent RL loop, and six changes that would keep RL training and checkpoint evals on fal.",
 };
 
 export default function RlFieldNotesPage() {
@@ -31,54 +31,125 @@ export default function RlFieldNotesPage() {
             Follow-up to my{" "}
             <a href="/appendix/replay-to-training/">Matrix-Game Compute brief</a>
             . I spent the remaining <span className="px">~$80</span> in fal
-            credits on a live-browser post-training loop for{" "}
-            <code>Qwen/Qwen3.5-9B</code> (SFT and on-policy RL), calling hosted
-            teacher and baseline models through fal’s OpenRouter gateway.
+            credits running a full post-training loop for{" "}
+            <code>Qwen/Qwen3.5-9B</code> (SFT, on-policy RL, teacher data
+            collection, and checkpoint evaluation across live headless-Chrome
+            tasks).
           </p>
 
           <div className="rl-thesis">
-            <p className="rl-thesis-kicker">Main takeaway</p>
+            <p className="rl-thesis-kicker">Main takeaway · fal vs Modal</p>
             <p>
-              fal captured the hosted-model API spend (
-              <span className="px">$71.07</span> logged on OpenRouter for
-              teacher rollouts and baseline calls), then{" "}
+              fal won the hosted inference calls (
+              <span className="px">$71.07</span> on fal OpenRouter for teacher
+              rollouts and baseline model inference), while{" "}
               <span className="rl-hl">
-                lost the custom GPU training and vLLM eval spend (
-                <span className="px">~$16</span>) to Modal
+                Modal won every custom GPU job (<span className="px">~$16</span>{" "}
+                for SFT, online RL, and serving my trained checkpoints on vLLM)
               </span>{" "}
-              while credits were still in the account.
+              even while fal credits were still in the account.
             </p>
           </div>
         </section>
 
         <section className="rl-stats" aria-label="Key measured figures">
           <div className="rl-stat">
-            <p className="rl-stat-label">Hosted calls (fal OpenRouter)</p>
+            <p className="rl-stat-label">Hosted inference (fal OpenRouter)</p>
             <strong className="rl-stat-num">$71.07</strong>
             <p className="rl-stat-note">
-              249 teacher rollouts + baseline API calls (~$9 probes, ~$1.45
-              left).
+              249 teacher rollouts + baseline calls (~$9 probes, ~$1.45 left).
             </p>
           </div>
           <div className="rl-stat accent">
-            <p className="rl-stat-label">Custom GPU jobs moved to Modal</p>
+            <p className="rl-stat-label">Custom GPU jobs (Modal)</p>
             <strong className="rl-stat-num">~$16</strong>
             <p className="rl-stat-note">
-              SFT, two RL runs, and serving our own 9B/27B checkpoints on vLLM.
+              SFT, two RL runs, and 4-min vLLM evals of my 9B and 27B weights.
             </p>
           </div>
           <div className="rl-stat">
             <p className="rl-stat-label">Router caching penalty</p>
             <strong className="rl-stat-num">48%</strong>
             <p className="rl-stat-note">
-              Claude $0.259/step on router vs $0.134/step native cached.
+              Claude $0.259/step on fal router vs $0.134/step native cached.
             </p>
           </div>
         </section>
 
         <section className="rl-section">
           <div className="rl-section-head">
-            <h2>Main focus: three gaps that pushed RL off fal</h2>
+            <h2>Where each step ran: fal vs Modal</h2>
+            <span className="rl-badge secondary">Pipeline split</span>
+          </div>
+          <div className="rl-table-wrap">
+            <table className="rl-table">
+              <thead>
+                <tr>
+                  <th>Pipeline step</th>
+                  <th>Ran on</th>
+                  <th className="rl-col-num">Cost</th>
+                  <th>Why that platform won</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="rl-col-strong">
+                    Teacher rollouts &amp; open-model baselines
+                  </td>
+                  <td className="rl-col-muted">fal OpenRouter</td>
+                  <td className="rl-col-num">$59.29</td>
+                  <td>
+                    One key across Qwen, DeepSeek, and GLM. Fast and cheap on
+                    open models (<span className="px">$0.026–$0.26</span>/ep).
+                  </td>
+                </tr>
+                <tr className="rl-row-highlight">
+                  <td className="rl-col-strong">
+                    SFT &amp; on-policy RL training (
+                    <span className="px">6–65</span> min, 1× H100/B200)
+                  </td>
+                  <td className="rl-col-muted">Modal</td>
+                  <td className="rl-col-num">~$14.15</td>
+                  <td>
+                    Single-command per-second jobs, mounted weight/kernel
+                    volumes, and auto-teardown to zero GPUs. fal only had
+                    stateless Serverless or manual hourly Compute.
+                  </td>
+                </tr>
+                <tr className="rl-row-highlight">
+                  <td className="rl-col-strong">
+                    Serving my trained checkpoints for evals (
+                    <span className="px">4</span> min vLLM)
+                  </td>
+                  <td className="rl-col-muted">Modal</td>
+                  <td className="rl-col-num">~$2.00</td>
+                  <td>
+                    Warm cached weights + per-second shutdown (
+                    <span className="px">$0.46–$0.79</span> per 24-task eval).
+                    Avoided Serverless cold-boot timeouts and idle GPU tails.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="rl-col-strong">
+                    Long multi-turn closed-model baselines (
+                    <span className="px">20+</span> turns)
+                  </td>
+                  <td className="rl-col-muted">Native API</td>
+                  <td className="rl-col-num">$0.134/st</td>
+                  <td>
+                    Moved off fal OpenRouter (<span className="px">$0.259</span>
+                    /step) because direct API prompt caching cut per-step cost
+                    nearly in half.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rl-section">
+          <div className="rl-section-head">
+            <h2>Main focus: three gaps that moved GPU jobs to Modal</h2>
             <span className="rl-badge primary">Core blockers</span>
           </div>
 
@@ -89,16 +160,16 @@ export default function RlFieldNotesPage() {
                 <h3>Per-second GPU jobs between Serverless and Compute</h3>
               </div>
               <p>
-                RL post-training sits in the gap between fal’s two GPU products.
-                Serverless targets stateless inference, where my cold H100 boot
-                took <span className="px">5m 07s–11m 47s</span> and timed out
-                the proxy at <span className="px">5m 03s</span> (
+                RL post-training and checkpoint evaluation sit between fal’s two
+                GPU products. Serverless targets stateless serving, where my
+                cold H100 boot took <span className="px">5m 07s–11m 47s</span>{" "}
+                and timed out the proxy at <span className="px">5m 03s</span> (
                 <a href="/appendix/cold-starts/">cold-start data</a>). Compute
-                targets manually provisioned, hourly billed clusters. My RL loop
-                ran in bursts of <span className="px">4–70</span> minutes on one
-                GPU, then tore down to zero. On Modal, a persistent volume kept
-                weights and Triton kernels warm, bringing a 24-task eval to{" "}
-                <span className="px">$0.46</span>.
+                targets manually provisioned, hourly billed clusters. My loop
+                needed bursts of <span className="px">4–70</span> minutes on one
+                GPU, then instant shutdown to zero. On Modal, a persistent
+                volume kept base weights and Triton kernels warm, bringing a
+                full 24-task vLLM eval to <span className="px">$0.46</span>.
               </p>
               <div className="rl-build">
                 <span className="rl-build-tag">Build</span>
@@ -160,12 +231,12 @@ export default function RlFieldNotesPage() {
                 <span className="px">15</span>). Through fal’s OpenAI-compatible
                 router, Claude cost <span className="px">$0.259</span>/step (
                 <span className="px">$6.22</span> across{" "}
-                <span className="px">24</span> steps on short L1 runs). On
+                <span className="px">24</span> steps on short runs). On
                 Anthropic’s native API with ephemeral cache breakpoints, the
                 same model cost <span className="px">$0.134</span>/step (
                 <span className="px">$19.77</span> across{" "}
-                <span className="px">148</span> steps on 21-step L2–L4 runs).
-                That is <span className="px">48%</span> cheaper per step on runs
+                <span className="px">148</span> steps on 21-step runs). That is{" "}
+                <span className="px">48%</span> cheaper per step on episodes
                 nearly three times as long.
               </p>
               <div className="rl-build">
@@ -193,7 +264,7 @@ export default function RlFieldNotesPage() {
                 <h3>Hard spend caps and live balance in the API</h3>
                 <p>
                   Running <span className="px">249</span> teacher episodes and
-                  multi-model router sweeps forced me to write a local
+                  multi-model router calls forced me to write a local
                   reservation ledger with worst-case token bounds. One run still
                   burned <span className="px">$12.38</span> before I spotted a{" "}
                   <span className="px">154</span>-char UI truncation bug that a
@@ -289,9 +360,10 @@ export default function RlFieldNotesPage() {
                   </td>
                   <td className="rl-col-muted">Compute + Serverless</td>
                   <td>
-                    Run a 6-min SFT job and 4-min vLLM eval on cached weights.
-                    Verify zero GPUs within <span className="px">30s</span> of
-                    exit and billed seconds matching runtime.
+                    Run a 6-min SFT job and 4-min vLLM checkpoint eval on cached
+                    weights. Verify zero GPUs within{" "}
+                    <span className="px">30s</span> of exit and billed seconds
+                    matching runtime.
                   </td>
                 </tr>
                 <tr>
@@ -350,7 +422,7 @@ export default function RlFieldNotesPage() {
               <tbody>
                 <tr>
                   <td className="rl-col-strong">
-                    Teacher collection (<span className="px">249</span> eps,{" "}
+                    Teacher rollouts (<span className="px">249</span> eps,{" "}
                     <span className="px">92</span> passes)
                   </td>
                   <td className="rl-col-muted">fal OpenRouter</td>
@@ -365,8 +437,8 @@ export default function RlFieldNotesPage() {
                 </tr>
                 <tr>
                   <td className="rl-col-strong">
-                    Open-model baselines via router (
-                    <span className="px">60</span> eps across 3 models)
+                    Open-model baseline inference (
+                    <span className="px">60</span> eps, 3 models)
                   </td>
                   <td className="rl-col-muted">fal OpenRouter</td>
                   <td className="rl-col-num">$4.43</td>
@@ -381,8 +453,8 @@ export default function RlFieldNotesPage() {
                 </tr>
                 <tr>
                   <td className="rl-col-strong">
-                    Closed-model calls via router (
-                    <span className="px">12</span> eps across 3 models)
+                    Closed-model baseline inference (
+                    <span className="px">12</span> eps, 3 models)
                   </td>
                   <td className="rl-col-muted">fal OpenRouter</td>
                   <td className="rl-col-num">$11.78</td>
@@ -403,14 +475,14 @@ export default function RlFieldNotesPage() {
                 </tr>
                 <tr className="rl-row-highlight">
                   <td className="rl-col-strong">
-                    SFT, two RL runs, and vLLM evals (9B &amp; 27B)
+                    Custom GPU jobs: SFT, RL, and vLLM evals
                   </td>
                   <td className="rl-col-muted">Modal H100 / B200</td>
                   <td className="rl-col-num">~$16.00</td>
                   <td>
                     6-min SFT (<span className="px">~$0.65</span>), H100 RL (
                     <span className="px">$6.81</span>), B200 RL (
-                    <span className="px">$6.69</span>), 4-min evals (
+                    <span className="px">$6.69</span>), 4-min checkpoint evals (
                     <span className="px">$0.46–$0.79</span>).
                   </td>
                 </tr>
@@ -430,11 +502,11 @@ export default function RlFieldNotesPage() {
           </p>
 
           <p className="rl-closing">
-            The router already makes fal an easy place to pull teacher traces
-            and compare open models through one key. Closing the gap between
-            Serverless and Compute with per-second jobs, warm volumes, prompt
-            caching, and hard spend caps turns evaluation credits into recurring
-            GPU training spend on fal.
+            The OpenRouter gateway already makes fal an easy place to run hosted
+            teacher rollouts and open-model baselines through one key. Closing
+            the gap between Serverless and Compute with per-second GPU jobs,
+            warm volumes, prompt caching, and hard spend caps is how fal wins
+            the training and custom checkpoint-serving spend back from Modal.
           </p>
         </section>
 
