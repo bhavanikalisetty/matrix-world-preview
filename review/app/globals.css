@@ -1122,6 +1122,9 @@ dialog nav a span {
   gap: 12px;
   margin-top: clamp(22px, 4vh, 48px);
 }
+.agent-file + .agent-file {
+  margin-top: 18px;
+}
 .agent-file p {
   color: var(--muted);
   margin-top: 4px;

@@ -455,6 +455,19 @@ export function Appendix({
       </div>
       <div className="agent-file">
         <div>
+          <h3>Follow-up · RL field notes</h3>
+          <p>
+            What happened when I spent the remaining ~$80 in fal credits on a
+            real browser-agent RL loop, and six changes for fal Compute and
+            Serverless.
+          </p>
+        </div>
+        <a className="source" href="/rl/">
+          /rl/
+        </a>
+      </div>
+      <div className="agent-file">
+        <div>
           <h3>For coding agents</h3>
           <p>
             Implementation tasks, source files, test data and acceptance checks.
