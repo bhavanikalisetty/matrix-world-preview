@@ -1,17 +1,17 @@
 # Running RL with fal credits
 
-Follow-up to my Matrix-Game Compute brief ([pilot brief](/appendix/replay-to-training/)). I spent the remaining ~$80 in fal credits running a full post-training loop for `Qwen/Qwen3.5-9B` (SFT, on-policy RL, teacher data collection, and checkpoint evaluation across live headless-Chrome tasks).
+Follow-up to my Matrix-Game Compute brief ([pilot brief](/appendix/replay-to-training/)). I ran a full browser-agent post-training loop for `Qwen/Qwen3.5-9B`: teacher rollouts, SFT, on-policy RL, and custom checkpoint evaluation across live headless-Chrome tasks.
 
-**Main takeaway (fal vs Modal):** fal won the hosted inference calls ($71.07 logged on fal OpenRouter for teacher rollouts and baseline model inference), while Modal won every custom GPU job (~$16 for SFT, online RL, and serving my trained checkpoints on vLLM) even while fal credits were still in the account.
+**Main takeaway (fal vs Modal):** fal OpenRouter works well for hosted open-model rollouts ($0.03–$0.26/ep), but Modal beat fal on every custom GPU workload: short SFT and RL runs ($0.65–$6.81) and burst vLLM checkpoint evals ($0.46). Closing three gaps lets fal own the whole RL loop instead of handing training and custom serving to Modal.
 
-## Where each step ran: fal vs Modal
+## Cost and fit across the RL loop: fal vs Modal
 
-| Pipeline step | Ran on | Cost | Why that platform won |
-|---|---|---:|---|
-| Teacher rollouts and open-model baselines | fal OpenRouter | $59.29 | One key across Qwen, DeepSeek, and GLM. Fast and cheap on open models ($0.026–$0.26/ep). |
-| SFT and on-policy RL training (6–65 min, 1× H100/B200) | Modal | ~$14.15 | Single-command per-second jobs, mounted weight/kernel volumes, and auto-teardown to zero GPUs. fal only had stateless Serverless or manual hourly Compute. |
-| Serving my trained checkpoints for evals (4 min vLLM) | Modal | ~$2.00 | Warm cached weights and per-second shutdown ($0.46–$0.79 per 24-task eval). Avoided Serverless cold-boot timeouts and idle GPU tails. |
-| Long multi-turn closed-model baselines (20+ turns) | Native API | $0.134/st | Moved off fal OpenRouter ($0.259/step) because direct API prompt caching cut per-step cost nearly in half. |
+| RL workload | fal today | Modal / native | Why it split |
+|---|---|---|---|
+| Hosted open-model inference (teacher rollouts and baselines) | fal OpenRouter ($0.026–$0.26/ep) | Kept on fal | One key across Qwen, DeepSeek, and GLM ($59.29 spent). Already fast and cheap. |
+| Long multi-turn closed-model inference (20+ turns) | fal OpenRouter ($0.259/step on 8-step Claude) | Native API ($0.134/step on 21-step Claude) | 48% cheaper per step direct because ephemeral prompt caching passed through. |
+| Custom checkpoint serving for evals (own 9B/27B weights) | Serverless ($4.50/hr H100; 5m 07s–11m 47s cold boot, 5m 03s cutoff, idle tail) | Modal vLLM job ($0.46–$0.79 per 24-task eval, ~4 min) | Warm persistent weight volume and instant shutdown to $0. No cold-boot timeout or idle billing tail. |
+| Short SFT and on-policy RL jobs (6–65 min, 1× H100/B200) | Compute (manual hourly cluster) or stateless Serverless | Modal GPU job (~$0.65 SFT, $6.81 H100 RL, $6.69 B200 RL) | Per-second billing, mounted checkpoint and kernel volumes, auto-teardown on exit or dollar cap. |
 
 ## Main focus: three gaps that moved GPU jobs to Modal
 
@@ -66,7 +66,7 @@ Both Matrix-Game (video world model) and my RL harness (ten live Chrome apps) ne
 | 03 | Live budget and balance API | Billing + API Platform | Run a parallel sweep with a $5.00 cap. Verify in-flight calls settle cleanly and spend stops at the cap plus one bounded turn. |
 | 04 | Verified RL base images | Applied Inference + DX | Boot one H100 and one B200 job from the template. Complete a rollout, LoRA update, and eval gate with zero kernel fallbacks or `nvcc` errors. |
 
-## Supporting evidence: credit ledger and RL outcome
+## Supporting evidence: spend ledger and RL outcome
 
 | Workload | Platform | Spend | Observed outcome |
 |---|---|---:|---|

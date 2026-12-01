@@ -4,7 +4,7 @@ import "./rl.css";
 export const metadata: Metadata = {
   title: "Running RL with fal credits | fal Serverless × WMA",
   description:
-    "Field notes comparing fal and Modal across a real browser-agent RL loop, and six changes that would keep RL training and checkpoint evals on fal.",
+    "Unit-economics and platform comparison of fal and Modal across a live-browser RL loop: hosted inference, custom checkpoint serving, SFT, and on-policy RL.",
 };
 
 export default function RlFieldNotesPage() {
@@ -30,41 +30,41 @@ export default function RlFieldNotesPage() {
           <p className="rl-intro">
             Follow-up to my{" "}
             <a href="/appendix/replay-to-training/">Matrix-Game Compute brief</a>
-            . I spent the remaining <span className="px">~$80</span> in fal
-            credits running a full post-training loop for{" "}
-            <code>Qwen/Qwen3.5-9B</code> (SFT, on-policy RL, teacher data
-            collection, and checkpoint evaluation across live headless-Chrome
-            tasks).
+            . I ran a full browser-agent post-training loop for{" "}
+            <code>Qwen/Qwen3.5-9B</code>: teacher rollouts, SFT, on-policy RL,
+            and custom checkpoint evaluation across live headless-Chrome tasks.
           </p>
 
           <div className="rl-thesis">
             <p className="rl-thesis-kicker">Main takeaway · fal vs Modal</p>
             <p>
-              fal won the hosted inference calls (
-              <span className="px">$71.07</span> on fal OpenRouter for teacher
-              rollouts and baseline model inference), while{" "}
+              fal OpenRouter works well for hosted open-model rollouts (
+              <span className="px">$0.03–$0.26</span>/ep), but{" "}
               <span className="rl-hl">
-                Modal won every custom GPU job (<span className="px">~$16</span>{" "}
-                for SFT, online RL, and serving my trained checkpoints on vLLM)
-              </span>{" "}
-              even while fal credits were still in the account.
+                Modal beat fal on every custom GPU workload: short SFT and RL
+                runs (<span className="px">$0.65–$6.81</span>) and burst vLLM
+                checkpoint evals (<span className="px">$0.46</span>)
+              </span>
+              . Closing three gaps lets fal own the whole RL loop instead of
+              handing training and custom serving to Modal.
             </p>
           </div>
         </section>
 
         <section className="rl-stats" aria-label="Key measured figures">
           <div className="rl-stat">
-            <p className="rl-stat-label">Hosted inference (fal OpenRouter)</p>
-            <strong className="rl-stat-num">$71.07</strong>
+            <p className="rl-stat-label">Hosted open models (fal)</p>
+            <strong className="rl-stat-num">$0.03–$0.26</strong>
             <p className="rl-stat-note">
-              249 teacher rollouts + baseline calls (~$9 probes, ~$1.45 left).
+              Per episode on fal OpenRouter across DeepSeek, GLM, and Qwen-397B.
             </p>
           </div>
           <div className="rl-stat accent">
-            <p className="rl-stat-label">Custom GPU jobs (Modal)</p>
-            <strong className="rl-stat-num">~$16</strong>
+            <p className="rl-stat-label">24-task vLLM eval (Modal)</p>
+            <strong className="rl-stat-num">$0.46</strong>
             <p className="rl-stat-note">
-              SFT, two RL runs, and 4-min vLLM evals of my 9B and 27B weights.
+              4-min H100 burst on warm volume, zero idle tail (SFT ~$0.65, RL
+              $6.69–$6.81).
             </p>
           </div>
           <div className="rl-stat">
@@ -78,68 +78,89 @@ export default function RlFieldNotesPage() {
 
         <section className="rl-section">
           <div className="rl-section-head">
-            <h2>Where each step ran: fal vs Modal</h2>
-            <span className="rl-badge secondary">Pipeline split</span>
+            <h2>Cost and fit across the RL loop: fal vs Modal</h2>
+            <span className="rl-badge secondary">Comparison</span>
           </div>
           <div className="rl-table-wrap">
             <table className="rl-table">
               <thead>
                 <tr>
-                  <th>Pipeline step</th>
-                  <th>Ran on</th>
-                  <th className="rl-col-num">Cost</th>
-                  <th>Why that platform won</th>
+                  <th>RL workload</th>
+                  <th>fal today</th>
+                  <th>Modal / native</th>
+                  <th>Why it split</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td className="rl-col-strong">
-                    Teacher rollouts &amp; open-model baselines
+                    Hosted open-model inference (teacher rollouts &amp;
+                    baselines)
                   </td>
-                  <td className="rl-col-muted">fal OpenRouter</td>
-                  <td className="rl-col-num">$59.29</td>
                   <td>
-                    One key across Qwen, DeepSeek, and GLM. Fast and cheap on
-                    open models (<span className="px">$0.026–$0.26</span>/ep).
+                    fal OpenRouter (<span className="px">$0.026–$0.26</span>
+                    /ep)
                   </td>
-                </tr>
-                <tr className="rl-row-highlight">
-                  <td className="rl-col-strong">
-                    SFT &amp; on-policy RL training (
-                    <span className="px">6–65</span> min, 1× H100/B200)
-                  </td>
-                  <td className="rl-col-muted">Modal</td>
-                  <td className="rl-col-num">~$14.15</td>
+                  <td className="rl-col-muted">Kept on fal</td>
                   <td>
-                    Single-command per-second jobs, mounted weight/kernel
-                    volumes, and auto-teardown to zero GPUs. fal only had
-                    stateless Serverless or manual hourly Compute.
-                  </td>
-                </tr>
-                <tr className="rl-row-highlight">
-                  <td className="rl-col-strong">
-                    Serving my trained checkpoints for evals (
-                    <span className="px">4</span> min vLLM)
-                  </td>
-                  <td className="rl-col-muted">Modal</td>
-                  <td className="rl-col-num">~$2.00</td>
-                  <td>
-                    Warm cached weights + per-second shutdown (
-                    <span className="px">$0.46–$0.79</span> per 24-task eval).
-                    Avoided Serverless cold-boot timeouts and idle GPU tails.
+                    One key across Qwen, DeepSeek, and GLM (
+                    <span className="px">$59.29</span> spent). Already fast and
+                    cheap.
                   </td>
                 </tr>
                 <tr>
                   <td className="rl-col-strong">
-                    Long multi-turn closed-model baselines (
+                    Long multi-turn closed-model inference (
                     <span className="px">20+</span> turns)
                   </td>
-                  <td className="rl-col-muted">Native API</td>
-                  <td className="rl-col-num">$0.134/st</td>
                   <td>
-                    Moved off fal OpenRouter (<span className="px">$0.259</span>
-                    /step) because direct API prompt caching cut per-step cost
-                    nearly in half.
+                    fal OpenRouter (<span className="px">$0.259</span>/step on
+                    8-step Claude)
+                  </td>
+                  <td className="rl-col-strong">
+                    Native API (<span className="px">$0.134</span>/step on
+                    21-step Claude)
+                  </td>
+                  <td>
+                    <span className="px">48%</span> cheaper per step direct
+                    because ephemeral prompt caching passed through.
+                  </td>
+                </tr>
+                <tr className="rl-row-highlight">
+                  <td className="rl-col-strong">
+                    Custom checkpoint serving for evals (own 9B/27B weights)
+                  </td>
+                  <td>
+                    Serverless (<span className="px">$4.50</span>/hr H100;{" "}
+                    <span className="px">5m 07s–11m 47s</span> cold boot,{" "}
+                    <span className="px">5m 03s</span> cutoff, idle tail)
+                  </td>
+                  <td className="rl-col-strong">
+                    Modal vLLM job (<span className="px">$0.46–$0.79</span> per
+                    24-task eval, ~4 min)
+                  </td>
+                  <td>
+                    Warm persistent weight volume + instant shutdown to{" "}
+                    <span className="px">$0</span>. No cold-boot timeout or idle
+                    billing tail.
+                  </td>
+                </tr>
+                <tr className="rl-row-highlight">
+                  <td className="rl-col-strong">
+                    Short SFT &amp; on-policy RL jobs (
+                    <span className="px">6–65</span> min, 1× H100/B200)
+                  </td>
+                  <td>
+                    Compute (manual hourly cluster) or stateless Serverless
+                  </td>
+                  <td className="rl-col-strong">
+                    Modal GPU job (<span className="px">~$0.65</span> SFT,{" "}
+                    <span className="px">$6.81</span> H100 RL,{" "}
+                    <span className="px">$6.69</span> B200 RL)
+                  </td>
+                  <td>
+                    Per-second billing, mounted checkpoint and kernel volumes,
+                    auto-teardown on exit or dollar cap.
                   </td>
                 </tr>
               </tbody>
@@ -406,7 +427,7 @@ export default function RlFieldNotesPage() {
 
         <section className="rl-section">
           <div className="rl-section-head">
-            <h2>Supporting evidence: credit ledger and RL outcome</h2>
+            <h2>Supporting evidence: spend ledger and RL outcome</h2>
             <span className="rl-badge secondary">Measured logs</span>
           </div>
           <div className="rl-table-wrap">

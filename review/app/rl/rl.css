@@ -145,11 +145,12 @@
   display: block;
   font-family: var(--pixel);
   font-weight: 400;
-  font-size: clamp(26px, 2.7vw, 33px);
-  line-height: 1.1;
+  font-size: clamp(24px, 2.5vw, 30px);
+  line-height: 1.12;
   letter-spacing: -0.02em;
   color: var(--rl-ink);
   margin: 5px 0 4px;
+  white-space: nowrap;
 }
 
 .rl-stat.accent .rl-stat-num {
