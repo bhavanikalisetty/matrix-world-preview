@@ -31,19 +31,20 @@ export default function RlFieldNotesPage() {
             Follow-up to my{" "}
             <a href="/appendix/replay-to-training/">Matrix-Game Compute brief</a>
             . I spent the remaining <span className="px">~$80</span> in fal
-            credits collecting verified demonstrations, post-training{" "}
-            <code>Qwen/Qwen3.5-9B</code> with SFT and on-policy RL, and
-            benchmarking six frontier models across live headless-Chrome tasks.
+            credits on a live-browser post-training loop for{" "}
+            <code>Qwen/Qwen3.5-9B</code> (SFT and on-policy RL), calling hosted
+            teacher and baseline models through fal’s OpenRouter gateway.
           </p>
 
           <div className="rl-thesis">
             <p className="rl-thesis-kicker">Main takeaway</p>
             <p>
-              fal won the API-routed data and open-model eval spend (
-              <span className="px">$71.07</span> logged), then{" "}
+              fal captured the hosted-model API spend (
+              <span className="px">$71.07</span> logged on OpenRouter for
+              teacher rollouts and baseline calls), then{" "}
               <span className="rl-hl">
-                lost the GPU training spend (<span className="px">~$16</span>)
-                to Modal
+                lost the custom GPU training and vLLM eval spend (
+                <span className="px">~$16</span>) to Modal
               </span>{" "}
               while credits were still in the account.
             </p>
@@ -52,17 +53,18 @@ export default function RlFieldNotesPage() {
 
         <section className="rl-stats" aria-label="Key measured figures">
           <div className="rl-stat">
-            <p className="rl-stat-label">Logged on fal OpenRouter</p>
+            <p className="rl-stat-label">Hosted calls (fal OpenRouter)</p>
             <strong className="rl-stat-num">$71.07</strong>
             <p className="rl-stat-note">
-              249 teacher runs + 6-model evals (~$9 probes, ~$1.45 left).
+              249 teacher rollouts + baseline API calls (~$9 probes, ~$1.45
+              left).
             </p>
           </div>
           <div className="rl-stat accent">
-            <p className="rl-stat-label">GPU training moved to Modal</p>
+            <p className="rl-stat-label">Custom GPU jobs moved to Modal</p>
             <strong className="rl-stat-num">~$16</strong>
             <p className="rl-stat-note">
-              SFT, two RL runs, and 24-task vLLM evals on H100 and B200.
+              SFT, two RL runs, and serving our own 9B/27B checkpoints on vLLM.
             </p>
           </div>
           <div className="rl-stat">
@@ -190,10 +192,10 @@ export default function RlFieldNotesPage() {
               <div>
                 <h3>Hard spend caps and live balance in the API</h3>
                 <p>
-                  Running <span className="px">249</span> teacher episodes
-                  forced me to write a local reservation ledger with worst-case
-                  token bounds. One run still burned{" "}
-                  <span className="px">$12.38</span> before I spotted a{" "}
+                  Running <span className="px">249</span> teacher episodes and
+                  multi-model router sweeps forced me to write a local
+                  reservation ledger with worst-case token bounds. One run still
+                  burned <span className="px">$12.38</span> before I spotted a{" "}
                   <span className="px">154</span>-char UI truncation bug that a
                   6-episode (<span className="px">$1.50</span>) pilot would have
                   caught. When credits dropped near zero mid-sweep, in-flight
@@ -363,30 +365,31 @@ export default function RlFieldNotesPage() {
                 </tr>
                 <tr>
                   <td className="rl-col-strong">
-                    Open-model evals (<span className="px">24</span> ×{" "}
-                    <span className="px">2</span>, <span className="px">12</span>{" "}
-                    on 397B)
+                    Open-model baselines via router (
+                    <span className="px">60</span> eps across 3 models)
                   </td>
                   <td className="rl-col-muted">fal OpenRouter</td>
                   <td className="rl-col-num">$4.43</td>
                   <td>
                     DeepSeek (<span className="px">$0.71</span>) and GLM (
                     <span className="px">$0.80</span>) ran{" "}
-                    <span className="px">$0.026–$0.038</span>/ep across all{" "}
-                    <span className="px">24</span> tasks.
+                    <span className="px">$0.026–$0.038</span>/ep across{" "}
+                    <span className="px">24</span> tasks; Qwen-397B ran{" "}
+                    <span className="px">$2.92</span> across{" "}
+                    <span className="px">12</span>.
                   </td>
                 </tr>
                 <tr>
                   <td className="rl-col-strong">
-                    Closed-model L1 and partial L2 (
-                    <span className="px">12</span> eps)
+                    Closed-model calls via router (
+                    <span className="px">12</span> eps across 3 models)
                   </td>
                   <td className="rl-col-muted">fal OpenRouter</td>
                   <td className="rl-col-num">$11.78</td>
                   <td>
                     Claude ran <span className="px">$0.259</span>/step on 8-step
-                    L1 vs <span className="px">$0.134</span>/step on native
-                    cached 21-step L2–L4.
+                    runs via router vs <span className="px">$0.134</span>/step
+                    on native cached 21-step runs.
                   </td>
                 </tr>
                 <tr>

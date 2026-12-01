@@ -2,17 +2,17 @@
 
 In my Matrix-Game case study, I proposed running headless rollouts and policy training on fal Compute ([pilot brief](/appendix/replay-to-training/)). That study only tested live serving and fixed action replays.
 
-Afterwards, I spent the remaining ~$80 in fal credits running a real post-training and evaluation pipeline. I collected verified demonstrations, trained `Qwen/Qwen3.5-9B` with SFT and on-policy RL, and benchmarked six frontier models across live headless-Chrome tasks in ten web apps.
+Afterwards, I spent the remaining ~$80 in fal credits on a live-browser post-training loop for `Qwen/Qwen3.5-9B` (SFT and on-policy RL), calling hosted teacher and baseline models through fal's OpenRouter gateway.
 
-Here is where fal worked well, why the GPU training itself moved to Modal, and six changes that would keep RL teams on fal end to end.
+Here is where fal worked well, why the custom GPU training and checkpoint-serving evals moved to Modal, and six changes that would keep RL teams on fal end to end.
 
 ## Where the credits went
 
 | Workload | Platform | Spend | What happened |
 |---|---|---:|---|
 | Teacher trajectory collection (249 episodes, 92 verified passes) | fal OpenRouter (`qwen3.8-max`, `deepseek-v4.1-flash`) | $54.86 | Worked well through one key. After I fixed browser UI blockers, `qwen3.8-max` ran $0.12–$0.26 per episode. `deepseek-v4.1-flash` collected 11 passing L2 traces for $0.50 ($0.028/ep). |
-| Open-model frontier evals (24 tasks each, plus 12 on 397B) | fal OpenRouter (`deepseek-v4.1-flash`, `glm-5.3-flash`, `qwen-3.5-397b`) | $4.43 | Fast and cheap. `deepseek-v4.1-flash` ($0.71) and `glm-5.3-flash` ($0.80) ran $0.026–$0.038 per episode across all 24 tasks. |
-| Closed-model L1 and partial L2 evals (12 episodes) | fal OpenRouter (`claude-fable-5-2`, `gpt-6.2-astra`, `gemini-4-neon`) | $11.78 | Expensive on long multi-turn context. `claude-fable-5-2` cost $0.259/step on short 8-step L1 runs, versus $0.134/step on Anthropic's native cached API for 21-step L2–L4 runs. |
+| Open-model baselines via router (60 episodes across 3 models) | fal OpenRouter (`deepseek-v4.1-flash`, `glm-5.3-flash`, `qwen-3.5-397b`) | $4.43 | Fast and cheap. `deepseek-v4.1-flash` ($0.71) and `glm-5.3-flash` ($0.80) ran $0.026–$0.038 per episode across 24 tasks; `qwen-3.5-397b` ran $2.92 across 12. |
+| Closed-model calls via router (12 episodes across 3 models) | fal OpenRouter (`claude-fable-5-2`, `gpt-6.2-astra`, `gemini-4-neon`) | $11.78 | Expensive on long multi-turn context. `claude-fable-5-2` cost $0.259/step on short 8-step runs via router, versus $0.134/step on Anthropic's native cached API for 21-step runs. |
 | Early diagnostic probes and retries | fal OpenRouter | ~$9.00 | Single-episode schema, vision, and timeout checks before full sweeps (~$1.45 credit left). |
 | Stage 1 SFT, two RL runs, and 24-task vLLM evals (`Qwen3.5-9B`, `Qwen3.8-27B`) | Modal (1× H100, 1× B200) | ~$16.00 | 6-min SFT (~$0.65), H100 RL ($6.81), B200 RL ($6.69), and 4-min vLLM evals ($0.46–$0.79). Every job tore down to zero GPUs on exit. |
 
