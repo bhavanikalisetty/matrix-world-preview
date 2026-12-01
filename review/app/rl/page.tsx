@@ -1,79 +1,450 @@
 import type { Metadata } from "next";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { marked } from "marked";
-import "../appendix/[topic]/reading.css";
 import "./rl.css";
 
 export const metadata: Metadata = {
-  title: "Running an RL loop with fal credits | fal Serverless × WMA",
+  title: "Running RL with fal credits | fal Serverless × WMA",
   description:
     "Field notes from spending ~$80 in fal credits on a live-browser RL pipeline, and six changes that would keep RL training on fal.",
 };
 
-async function renderRlNotes() {
-  const source = await readFile(
-    path.join(process.cwd(), "public", "rl.md"),
-    "utf8",
-  );
-  return marked.parse(source.replace(/^# .*\n/, ""), { async: false });
-}
-
-export default async function RlFieldNotesPage() {
-  const html = await renderRlNotes();
+export default function RlFieldNotesPage() {
   return (
-    <>
-      <header className="reading-header">
-        <a href="/" aria-label="Presentation cover">
-          <img src="/assets/fal.svg" width="47" alt="fal" />
-        </a>
-        <nav>
-          <a href="/">Deck</a>
-          <a href="/appendix/">Appendix</a>
-          <a href="/appendix/replay-to-training/">Compute pilot</a>
-          <a href="/rl.md">Markdown</a>
-        </nav>
+    <div className="rl-shell">
+      <header className="rl-header">
+        <div className="rl-header-inner">
+          <a href="/" aria-label="Presentation cover">
+            <img src="/assets/fal.svg" width="42" alt="fal" />
+          </a>
+          <nav>
+            <a href="/">Deck</a>
+            <a href="/appendix/">Appendix</a>
+            <a href="/appendix/replay-to-training/">Compute pilot</a>
+            <a href="/rl.md">Markdown</a>
+          </nav>
+        </div>
       </header>
-      <main className="reading">
-        <h1>Running an RL loop with fal credits</h1>
-        <p className="rl-meta">
-          <span>Follow-up field report · Bhavani Kalisetty</span>
-          <span>Live-browser post-training &amp; 6-model evals</span>
-        </p>
-        <section className="rl-summary" aria-label="Key measured figures">
-          <div className="rl-card">
-            <p className="rl-kicker">Logged on fal OpenRouter</p>
-            <strong className="rl-num">$71.07</strong>
-            <p className="rl-note">
-              249 teacher episodes + 6-model evals (~$9 in early probes; ~$1.45 left).
-            </p>
-          </div>
-          <div className="rl-card accent">
-            <p className="rl-kicker">GPU training that left fal</p>
-            <strong className="rl-num">~$16</strong>
-            <p className="rl-note">
-              SFT, two on-policy RL runs, and 24-task vLLM evals ran on Modal H100/B200.
-            </p>
-          </div>
-          <div className="rl-card">
-            <p className="rl-kicker">Router caching penalty</p>
-            <strong className="rl-num">48%</strong>
-            <p className="rl-note">
-              Claude cost $0.259/step on fal OpenRouter (8-step L1) vs $0.134/step native cached (21-step L2–L4).
+
+      <main className="rl-main">
+        <section className="rl-hero">
+          <h1>Running RL with fal credits</h1>
+          <p className="rl-intro">
+            Follow-up to my{" "}
+            <a href="/appendix/replay-to-training/">Matrix-Game Compute brief</a>
+            . I spent the remaining <span className="px">~$80</span> in fal
+            credits collecting verified demonstrations, post-training{" "}
+            <code>Qwen/Qwen3.5-9B</code> with SFT and on-policy RL, and
+            benchmarking six frontier models across live headless-Chrome tasks.
+          </p>
+
+          <div className="rl-thesis">
+            <p className="rl-thesis-kicker">Main takeaway</p>
+            <p>
+              fal won the API-routed data and open-model eval spend (
+              <span className="px">$71.07</span> logged), then{" "}
+              <span className="rl-hl">
+                lost the GPU training spend (<span className="px">~$16</span>)
+                to Modal
+              </span>{" "}
+              while credits were still in the account.
             </p>
           </div>
         </section>
-        <div dangerouslySetInnerHTML={{ __html: html }} />
+
+        <section className="rl-stats" aria-label="Key measured figures">
+          <div className="rl-stat">
+            <p className="rl-stat-label">Logged on fal OpenRouter</p>
+            <strong className="rl-stat-num">$71.07</strong>
+            <p className="rl-stat-note">
+              249 teacher runs + 6-model evals (~$9 probes, ~$1.45 left).
+            </p>
+          </div>
+          <div className="rl-stat accent">
+            <p className="rl-stat-label">GPU training moved to Modal</p>
+            <strong className="rl-stat-num">~$16</strong>
+            <p className="rl-stat-note">
+              SFT, two RL runs, and 24-task vLLM evals on H100 and B200.
+            </p>
+          </div>
+          <div className="rl-stat">
+            <p className="rl-stat-label">Router caching penalty</p>
+            <strong className="rl-stat-num">48%</strong>
+            <p className="rl-stat-note">
+              Claude $0.259/step on router vs $0.134/step native cached.
+            </p>
+          </div>
+        </section>
+
+        <section className="rl-section">
+          <div className="rl-section-head">
+            <h2>Main focus: three gaps that pushed RL off fal</h2>
+            <span className="rl-badge primary">Core blockers</span>
+          </div>
+
+          <div className="rl-core-list">
+            <article className="rl-core-card">
+              <div className="rl-core-top">
+                <span className="rl-item-idx">01</span>
+                <h3>Per-second GPU jobs between Serverless and Compute</h3>
+              </div>
+              <p>
+                RL post-training sits in the gap between fal’s two GPU products.
+                Serverless targets stateless inference, where my cold H100 boot
+                took <span className="px">5m 07s–11m 47s</span> and timed out
+                the proxy at <span className="px">5m 03s</span> (
+                <a href="/appendix/cold-starts/">cold-start data</a>). Compute
+                targets manually provisioned, hourly billed clusters. My RL loop
+                ran in bursts of <span className="px">4–70</span> minutes on one
+                GPU, then tore down to zero. On Modal, a persistent volume kept
+                weights and Triton kernels warm, bringing a 24-task eval to{" "}
+                <span className="px">$0.46</span>.
+              </p>
+              <div className="rl-build">
+                <span className="rl-build-tag">Build</span>
+                Ship a single-command <code>fal jobs run</code> (and Python SDK)
+                primitive billed per second, backed by mounted persistent
+                volumes and automatic teardown on exit or dollar cap.
+              </div>
+            </article>
+
+            <article className="rl-core-card">
+              <div className="rl-core-top">
+                <span className="rl-item-idx">02</span>
+                <h3>Co-located rollout and training images</h3>
+              </div>
+              <p>
+                Naive PyTorch <code>model.generate()</code> without cross-turn
+                KV-cache reuse took <span className="px">19</span> minutes (
+                <span className="px">$1.51</span>) for one 8-path batch and hit
+                my <span className="px">$3.00</span> stop-loss before step 1
+                finished backward. Moving rollouts onto vLLM with prefix caching
+                and sleep/wake weight handoff on one H100 cut each batch to{" "}
+                <span className="px">39–68s</span> (over{" "}
+                <span className="px">15×</span> faster).
+              </p>
+              <ul className="rl-item-list">
+                <li>
+                  <code>causal-conv1d</code> failed silently during image build
+                  and fell back to slow reference PyTorch conv1d.
+                </li>
+                <li>
+                  Moving H100 to B200 broke <code>flashinfer</code> looking for{" "}
+                  <code>nvcc</code> until I forced{" "}
+                  <code>--attention-backend FLASH_ATTN</code>.
+                </li>
+                <li>
+                  Hybrid Mamba/GDN weights (<code>Qwen/Qwen3.8-27B</code>)
+                  failed on default <code>max_num_seqs=1024</code> until capped
+                  to <code>max(16, batch_size * 4)</code>.
+                </li>
+              </ul>
+              <div className="rl-build">
+                <span className="rl-build-tag">Build</span>
+                Publish pre-verified RL base images per GPU family (H100, H200,
+                B200) with matching CUDA, PyTorch, vLLM, <code>flash-attn</code>
+                , and <code>causal-conv1d</code> binaries, plus a sleep/wake
+                LoRA sync template.
+              </div>
+            </article>
+
+            <article className="rl-core-card">
+              <div className="rl-core-top">
+                <span className="rl-item-idx">03</span>
+                <h3>Prompt caching through the OpenRouter gateway</h3>
+              </div>
+              <p>
+                Multi-turn agents resend the same system instructions, tool
+                schema, and growing page state on every turn (
+                <span className="px">20K–60K</span> tokens by turn{" "}
+                <span className="px">15</span>). Through fal’s OpenAI-compatible
+                router, Claude cost <span className="px">$0.259</span>/step (
+                <span className="px">$6.22</span> across{" "}
+                <span className="px">24</span> steps on short L1 runs). On
+                Anthropic’s native API with ephemeral cache breakpoints, the
+                same model cost <span className="px">$0.134</span>/step (
+                <span className="px">$19.77</span> across{" "}
+                <span className="px">148</span> steps on 21-step L2–L4 runs).
+                That is <span className="px">48%</span> cheaper per step on runs
+                nearly three times as long.
+              </p>
+              <div className="rl-build">
+                <span className="rl-build-tag">Build</span>
+                Forward provider cache controls through{" "}
+                <code>fal.run/openrouter/router</code> (or expose native
+                Anthropic and Gemini wire formats under <code>FAL_KEY</code>)
+                and return <code>cached_tokens</code> next to exact dollar{" "}
+                <code>usage.cost</code>.
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section className="rl-section">
+          <div className="rl-section-head">
+            <h2>Supporting fixes: operational friction across runs</h2>
+            <span className="rl-badge secondary">Secondary</span>
+          </div>
+
+          <div className="rl-peripheral-list">
+            <article className="rl-peripheral">
+              <span className="rl-item-idx">04</span>
+              <div>
+                <h3>Hard spend caps and live balance in the API</h3>
+                <p>
+                  Running <span className="px">249</span> teacher episodes
+                  forced me to write a local reservation ledger with worst-case
+                  token bounds. One run still burned{" "}
+                  <span className="px">$12.38</span> before I spotted a{" "}
+                  <span className="px">154</span>-char UI truncation bug that a
+                  6-episode (<span className="px">$1.50</span>) pilot would have
+                  caught. When credits dropped near zero mid-sweep, in-flight
+                  runs failed hard instead of draining cleanly.
+                </p>
+                <div className="rl-build">
+                  <span className="rl-build-tag">Build</span>
+                  Add <code>X-Fal-Max-Budget-Usd</code>,{" "}
+                  <code>GET /v1/account/balance</code>, and a{" "}
+                  <code>fal-cost-usd</code> response header tied to the{" "}
+                  <a href="/appendix/serving-cost/">serving cost view</a>.
+                </div>
+              </div>
+            </article>
+
+            <article className="rl-peripheral">
+              <span className="rl-item-idx">05</span>
+              <div>
+                <h3>Async timeouts, key scopes, and zero-GPU checks</h3>
+                <p>
+                  The same three operational bugs appeared in both Matrix-Game
+                  WMA and my browser-agent runs: synchronous timeouts (
+                  <span className="px">5m 03s</span> proxy cutoff during an{" "}
+                  <span className="px">11m 47s</span> boot;{" "}
+                  <code>httpx.ReadTimeout</code> on laptop sleep losing{" "}
+                  <span className="px">$0.35</span>), submit-only keys returning{" "}
+                  <span className="px">404</span> on status/result (
+                  <a href="/appendix/release-checks/">release checks</a>), and
+                  no instant zero-GPU check after closing a session.
+                </p>
+                <div className="rl-build">
+                  <span className="rl-build-tag">Build</span>
+                  Default long boots and rollouts to async polling with resume,
+                  ship a <code>submit + read + cancel</code> key preset, and add
+                  one low-latency zero-GPU check across <code>fal apps</code>{" "}
+                  and <code>fal jobs</code>.
+                </div>
+              </div>
+            </article>
+
+            <article className="rl-peripheral">
+              <span className="rl-item-idx">06</span>
+              <div>
+                <h3>Co-located CPU workers, forkable state, and eval gates</h3>
+                <p>
+                  Both Matrix-Game (video world model) and my RL harness (ten
+                  live Chrome apps) need the same contract underneath:{" "}
+                  <code>reset(seed)</code>, <code>step(action)</code>, fast
+                  fork, and an independent verifier. During RL, a 6-vertical dev
+                  sentinel caught an over-aggressive step (
+                  <code>lr=1.2e-5</code>, <span className="px">~23%</span>{" "}
+                  weight shift, <code>pass@4</code> down{" "}
+                  <span className="px">83% → 17%</span>) and rolled it back.
+                  Strictly on-policy updates (<code>lr=2e-6</code>,{" "}
+                  <span className="px">2.44%</span> shift across{" "}
+                  <span className="px">248</span> layers) produced the winning
+                  checkpoint.
+                </p>
+                <div className="rl-build">
+                  <span className="rl-build-tag">Build</span>
+                  Co-locate lightweight CPU environment workers (Playwright,
+                  robotics sims, or WMA) beside GPU rollout servers with fork
+                  support and an eval gate before promoting weights to
+                  Serverless.
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section className="rl-section">
+          <div className="rl-section-head">
+            <h2>What I would ship first</h2>
+            <span className="rl-badge primary">Sequence</span>
+          </div>
+          <div className="rl-table-wrap">
+            <table className="rl-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Deliverable</th>
+                  <th>Owner</th>
+                  <th>Acceptance check</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="rl-col-rank">01</td>
+                  <td className="rl-col-strong">
+                    Ephemeral GPU jobs and warm volumes
+                  </td>
+                  <td className="rl-col-muted">Compute + Serverless</td>
+                  <td>
+                    Run a 6-min SFT job and 4-min vLLM eval on cached weights.
+                    Verify zero GPUs within <span className="px">30s</span> of
+                    exit and billed seconds matching runtime.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="rl-col-rank">02</td>
+                  <td className="rl-col-strong">Router prompt caching</td>
+                  <td className="rl-col-muted">Router / Model APIs</td>
+                  <td>
+                    Run a 20-step Claude episode through <code>FAL_KEY</code>.
+                    Verify per-step cost stays within{" "}
+                    <span className="px">10%</span> of the native cached API.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="rl-col-rank">03</td>
+                  <td className="rl-col-strong">
+                    Live budget and balance API
+                  </td>
+                  <td className="rl-col-muted">Billing + API Platform</td>
+                  <td>
+                    Run a parallel sweep with a{" "}
+                    <span className="px">$5.00</span> cap. Verify in-flight
+                    calls settle cleanly and spend stops at the cap plus one
+                    bounded turn.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="rl-col-rank">04</td>
+                  <td className="rl-col-strong">Verified RL base images</td>
+                  <td className="rl-col-muted">Applied Inference + DX</td>
+                  <td>
+                    Boot one H100 and one B200 job from the template. Complete a
+                    rollout, LoRA update, and eval gate with zero kernel
+                    fallbacks or <code>nvcc</code> errors.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rl-section">
+          <div className="rl-section-head">
+            <h2>Supporting evidence: credit ledger and RL outcome</h2>
+            <span className="rl-badge secondary">Measured logs</span>
+          </div>
+          <div className="rl-table-wrap">
+            <table className="rl-table">
+              <thead>
+                <tr>
+                  <th>Workload</th>
+                  <th>Platform</th>
+                  <th className="rl-col-num">Spend</th>
+                  <th>Observed outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="rl-col-strong">
+                    Teacher collection (<span className="px">249</span> eps,{" "}
+                    <span className="px">92</span> passes)
+                  </td>
+                  <td className="rl-col-muted">fal OpenRouter</td>
+                  <td className="rl-col-num">$54.86</td>
+                  <td>
+                    <code>qwen3.8-max</code> ran{" "}
+                    <span className="px">$0.12–$0.26</span>/ep after UI fixes;{" "}
+                    <code>deepseek-v4.1-flash</code> collected{" "}
+                    <span className="px">11</span> passing L2 traces for{" "}
+                    <span className="px">$0.50</span>.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="rl-col-strong">
+                    Open-model evals (<span className="px">24</span> ×{" "}
+                    <span className="px">2</span>, <span className="px">12</span>{" "}
+                    on 397B)
+                  </td>
+                  <td className="rl-col-muted">fal OpenRouter</td>
+                  <td className="rl-col-num">$4.43</td>
+                  <td>
+                    DeepSeek (<span className="px">$0.71</span>) and GLM (
+                    <span className="px">$0.80</span>) ran{" "}
+                    <span className="px">$0.026–$0.038</span>/ep across all{" "}
+                    <span className="px">24</span> tasks.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="rl-col-strong">
+                    Closed-model L1 and partial L2 (
+                    <span className="px">12</span> eps)
+                  </td>
+                  <td className="rl-col-muted">fal OpenRouter</td>
+                  <td className="rl-col-num">$11.78</td>
+                  <td>
+                    Claude ran <span className="px">$0.259</span>/step on 8-step
+                    L1 vs <span className="px">$0.134</span>/step on native
+                    cached 21-step L2–L4.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="rl-col-strong">Early probes and retries</td>
+                  <td className="rl-col-muted">fal OpenRouter</td>
+                  <td className="rl-col-num">~$9.00</td>
+                  <td>
+                    Schema, vision, and timeout checks before full sweeps (
+                    <span className="px">~$1.45</span> remaining).
+                  </td>
+                </tr>
+                <tr className="rl-row-highlight">
+                  <td className="rl-col-strong">
+                    SFT, two RL runs, and vLLM evals (9B &amp; 27B)
+                  </td>
+                  <td className="rl-col-muted">Modal H100 / B200</td>
+                  <td className="rl-col-num">~$16.00</td>
+                  <td>
+                    6-min SFT (<span className="px">~$0.65</span>), H100 RL (
+                    <span className="px">$6.81</span>), B200 RL (
+                    <span className="px">$6.69</span>), 4-min evals (
+                    <span className="px">$0.46–$0.79</span>).
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="rl-footnote">
+            RL result: on <span className="px">24</span> unseen live-Chrome
+            tasks across four tiers, <code>Qwen/Qwen3.5-9B</code> rose from{" "}
+            <span className="px">0/24</span> strict pass (base) to{" "}
+            <span className="px">2/24</span> (SFT) to{" "}
+            <span className="px">3/24</span> (<span className="px">100%</span>{" "}
+            on Frontier L1, <span className="px">3.4×</span> gated reward, 95%
+            CI <span className="px">[+0.005, +0.243]</span>) in round 1. Round
+            2 passed a sealed out-of-distribution L2 task, the only Qwen model
+            tested (9B, 27B, or 397B) to pass L2 on that split.
+          </p>
+
+          <p className="rl-closing">
+            The router already makes fal an easy place to pull teacher traces
+            and compare open models through one key. Closing the gap between
+            Serverless and Compute with per-second jobs, warm volumes, prompt
+            caching, and hard spend caps turns evaluation credits into recurring
+            GPU training spend on fal.
+          </p>
+        </section>
+
         <footer className="rl-footer">
           <span>
             Related:{" "}
-            <a href="/appendix/replay-to-training/">Original Compute pilot brief</a>{" "}
-            · <a href="/appendix/cold-starts/">Cold-start tests</a> ·{" "}
+            <a href="/appendix/replay-to-training/">Compute pilot brief</a> ·{" "}
+            <a href="/appendix/cold-starts/">Cold-start tests</a> ·{" "}
             <a href="/appendix/serving-cost/">Serving cost brief</a>
           </span>
           <a href="/rl.md">Download raw Markdown (rl.md)</a>
         </footer>
       </main>
-    </>
+    </div>
   );
 }
